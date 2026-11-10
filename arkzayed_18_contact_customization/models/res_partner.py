@@ -54,12 +54,9 @@ class ResPartner(models.Model):
     phone3 = fields.Char('Extra International Phone')
     phone4 = fields.Char('Extra International Phone 2')
 
-    _sql_constraints = [
-        ('unique_national_id', 'UNIQUE(national_id)',
-         'The National ID must be unique! Another contact already uses this value.'),
-        ('unique_passport_number', 'UNIQUE(passport_number)',
-         'The Passport Number must be unique! Another contact already uses this value.'),
-    ]
+    # Odoo 20: _sql_constraints removed -> models.Constraint
+    _unique_national_id = models.Constraint('UNIQUE(national_id)', 'The National ID must be unique! Another contact already uses this value.')
+    _unique_passport_number = models.Constraint('UNIQUE(passport_number)', 'The Passport Number must be unique! Another contact already uses this value.')
 
     @api.onchange('customer_rank')
     def _onchange_rank(self):
