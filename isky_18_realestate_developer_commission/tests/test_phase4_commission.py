@@ -64,7 +64,7 @@ class TestPhase4Commission(TransactionCase):
         # sales_team.group_sale_salesman, nothing else. No approver groups, no
         # group_sale_manager. It IS u_sales, so the documents belong to the acting user and
         # core CRM's own-documents record rule is satisfied without widening any group.
-        self.u_sales.groups_id = [
+        self.u_sales.group_ids = [
             (6, 0, [self.env.ref('base.group_user').id,
                     self.env.ref('sales_team.group_sale_salesman').id])]
         self.operator = self.u_sales

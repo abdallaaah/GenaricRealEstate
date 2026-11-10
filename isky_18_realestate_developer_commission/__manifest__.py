@@ -41,7 +41,7 @@ Both kept, separately, as project_commission.py / project_commission_crm.py.
         'isky_18_realestate_developer_sales_crm',
     ],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         # Phase 3c: the UI for this layer's own models, moved out of the legacy modules.
         # Views and reports before menus, because a menuitem needs its action to exist.
         'views/broker_claim.xml',

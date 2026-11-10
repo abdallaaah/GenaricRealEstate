@@ -257,7 +257,7 @@
                     <filter string="This Year" name="this_year"
                             domain="[('create_date','&gt;=', (context_today() - relativedelta(month=1, day=1)).strftime('%Y-%m-%d'))]"/>
 
-                    <group expand="0" string="Group By">
+                    <group>
                         <filter string="Claim Type" name="group_claim_type" context="{'group_by':'claim_type'}"/>
                         <filter string="Broker Company" name="group_broker" context="{'group_by':'broker_company'}"/>
                         <filter string="State" name="group_state" context="{'group_by':'state'}"/>

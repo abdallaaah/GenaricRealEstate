@@ -110,7 +110,7 @@
                     <filter string="Paid Outside System" name="paid_outside_system"
                             domain="[('paid_outside_system','=',True)]"/>
                     <separator/>
-                    <group expand="0" string="Group By">
+                    <group>
                         <filter string="Opportunity" name="group_by_opportunity" context="{'group_by': 'opportunity_id'}"/>
                         <filter string="User" name="group_by_user" context="{'group_by': 'user_id'}"/>
                         <filter string="Job Level" name="group_by_job_level" context="{'group_by': 'job_level_id'}"/>

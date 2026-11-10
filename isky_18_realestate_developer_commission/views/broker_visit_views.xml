@@ -70,7 +70,7 @@
                     <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                     <filter string="Checked In" name="checked_in" domain="[('state', '=', 'checked_in')]"/>
                     <filter string="Checked Out" name="checked_out" domain="[('state', '=', 'checked_out')]"/>
-                    <group expand="0" string="Group By">
+                    <group>
                         <filter string="Broker" name="group_by_broker" context="{'group_by': 'broker_id'}"/>
                         <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
                         <filter string="Visit Date" name="group_by_date" context="{'group_by': 'visit_date'}"/>
