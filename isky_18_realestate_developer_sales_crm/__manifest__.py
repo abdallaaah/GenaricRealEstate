@@ -41,8 +41,7 @@ definition in models/config/job_level.py.
         'utm',
         'documents',
         'website_crm_partner_assign',
-        'website_studio',
-        'base_geolocalize',
+                'base_geolocalize',
         'arkzayed_18_contact_customization',
         'isky_18_realestate_developer_unit_inventory',
         # Phase 3 step 2b-a: the hard dependency on the optional L1 accounting bridge
@@ -59,7 +58,7 @@ definition in models/config/job_level.py.
     ],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         # #49: stage rows for the two stage models this module owns. Data before views, so
         # anything referencing a stage resolves.
         'data/lead_stage_data.xml',
