@@ -35,7 +35,7 @@ corrected to self-consistently point at isky_18_realestate_developer_constructio
         'views/vendor_commitment_views.xml',
         'reports/report_wizard_views.xml',
         'views/menus.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
     ],
     'license': 'LGPL-3',
     'installable': True,

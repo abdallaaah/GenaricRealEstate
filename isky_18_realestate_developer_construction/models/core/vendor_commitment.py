@@ -28,8 +28,9 @@ class VendorCommitment(models.Model):
     currency_id = fields.Many2one('res.currency', string='Currency',default=lambda self: self.env.company.currency_id)
     lg_value = fields.Monetary(string='LG Value', currency_field='currency_id',tracking=True)
     check_number = fields.Char(string="Check Number", tracking=True)
-    beneficiary_bank_id = fields.Many2one("res.bank", string="Beneficiary Bank", tracking=True)
-    issuing_bank_id = fields.Many2one("res.bank", string="Issuing Bank", tracking=True)
+    # Odoo 20: res.bank removed; a bank is modelled as a res.partner.
+    beneficiary_bank_id = fields.Many2one("res.partner", string="Beneficiary Bank", tracking=True)
+    issuing_bank_id = fields.Many2one("res.partner", string="Issuing Bank", tracking=True)
     guarantee_checks_percent = fields.Float(string="Guarantee Checks (% of Contract)", tracking=True, digits=(5, 2))
 
     is_active = fields.Boolean(string="Active", compute="_compute_is_active", store=True)

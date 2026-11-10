@@ -2,30 +2,36 @@
 <odoo>
     <record id="group_vendor_commitment_user" model="res.groups">
         <field name="name">Vendor Commitment User</field>
-        <field name="category_id" ref="isky_18_realestate_developer_unit_inventory.module_category_real_state_project_assigned"/>
+        <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
     </record>
 
     <record id="module_category_construction_progress" model="ir.module.category">
         <field name="name">Construction Progress</field>
     </record>
 
+        <!-- Odoo 20: groups attach to res.groups.privilege (category_id moved there). -->
+        <record id="privilege_construction_progress" model="res.groups.privilege">
+            <field name="name">Construction Progress</field>
+            <field name="category_id" ref="module_category_construction_progress"/>
+        </record>
+
     <record id="group_progress_engineer" model="res.groups">
         <field name="name">Site Engineer</field>
-        <field name="category_id" ref="module_category_construction_progress"/>
+        <field name="privilege_id" ref="privilege_construction_progress"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="comment">Can add progress updates on the units and buildings assigned to them.</field>
     </record>
 
     <record id="group_progress_manager" model="res.groups">
         <field name="name">Progress Manager</field>
-        <field name="category_id" ref="module_category_construction_progress"/>
+        <field name="privilege_id" ref="privilege_construction_progress"/>
         <field name="implied_ids" eval="[(4, ref('group_progress_engineer'))]"/>
         <field name="comment">Can update any unit or building, correct or delete updates, and assign engineers.</field>
     </record>
 
     <data noupdate="1">
         <record id="base.user_admin" model="res.users">
-            <field name="groups_id" eval="[(4, ref('group_progress_manager'))]"/>
+            <field name="group_ids" eval="[(4, ref('group_progress_manager'))]"/>
         </record>
     </data>
 </odoo>

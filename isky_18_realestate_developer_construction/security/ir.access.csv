@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_vendor_commitment,access.vendor.commitment,vendor.commitment,group_vendor_commitment_user,crud,
+access_capex_type,access.capex.type,capex.scope,,crud,
+aceess_capex_scope_lines,aceess.capex.scope.lines,capex.cost.lines,,crud,
+access_construction_progress_engineer,access.construction.progress.engineer,arkzayed.construction.progress,group_progress_engineer,cru,
+access_construction_progress_manager,access.construction.progress.manager,arkzayed.construction.progress,group_progress_manager,crud,
+access_progress_update_wizard,access.progress.update.wizard,arkzayed.progress.update.wizard,,crud,
+access_progress_report_wizard,access.progress.report.wizard,arkzayed.progress.report.wizard,,crud,

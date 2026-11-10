@@ -49,7 +49,7 @@ class TestPhase5Construction(TransactionCase):
         def _user(login, groups):
             return self.env['res.users'].create({
                 'name': login, 'login': login, 'email': '%s@example.com' % login,
-                'groups_id': [(6, 0, [self.env.ref('base.group_user').id] +
+                'group_ids': [(6, 0, [self.env.ref('base.group_user').id] +
                                [self.env.ref(g).id for g in groups])]})
 
         self.engineer = _user('c5_engineer', ['%s.group_progress_engineer' % MODULE])
@@ -131,7 +131,7 @@ class TestPhase5Construction(TransactionCase):
         `group_vendor_commitment_user`, get None, and return - so no expiry alert was ever sent."""
         watcher = self.env['res.users'].create({
             'name': 'c5_watcher', 'login': 'c5_watcher', 'email': 'c5_watcher@example.com',
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id,
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref('%s.group_vendor_commitment_user' % MODULE).id])]})
         # no supplier_rank: that field belongs to Odoo's `account` module, which L4 does not
         # require - setting it here is what first exposed the vendor_id domain (decision 4)
