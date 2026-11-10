@@ -35,7 +35,7 @@ class TestLeadApprovalDefaults(TransactionCase):
         self.salesperson = self.env['res.users'].create({
             'name': 'a44_sales', 'login': 'a44_sales', 'email': 'a44_sales@example.com',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id,
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref('sales_team.group_sale_salesman').id])]})
         # someone who really may decide, used to put a genuine decision on the record. Odoo's
         # sudo() sets only the `su` flag and keeps the uid, so `has_group()` still answers for
@@ -46,7 +46,7 @@ class TestLeadApprovalDefaults(TransactionCase):
             'name': 'a44_approver', 'login': 'a44_approver',
             'email': 'a44_approver@example.com',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [
+            'group_ids': [(6, 0, [
                 self.env.ref('base.group_user').id,
                 self.env.ref('sales_team.group_sale_manager').id,
                 self.env.ref('%s.approval_manager_group' % SC).id,

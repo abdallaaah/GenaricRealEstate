@@ -35,7 +35,7 @@ class Test49LeadStages(TransactionCase):
         self.salesperson = self.env['res.users'].create({
             'name': 't49_sales', 'login': 't49_sales', 'email': 't49_sales@example.com',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id,
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref('sales_team.group_sale_salesman').id])]})
         # locking a lead is gated on lead_admin_group, and editing an already locked one on
         # operation_manager_group, so a lock/unlock round trip needs both. Modelled as a second
@@ -44,7 +44,7 @@ class Test49LeadStages(TransactionCase):
         self.lead_admin = self.env['res.users'].create({
             'name': 't49_admin', 'login': 't49_admin', 'email': 't49_admin@example.com',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [
+            'group_ids': [(6, 0, [
                 self.env.ref('base.group_user').id,
                 self.env.ref('sales_team.group_sale_salesman').id,
                 self.env.ref('%s.lead_admin_group' % SC).id,

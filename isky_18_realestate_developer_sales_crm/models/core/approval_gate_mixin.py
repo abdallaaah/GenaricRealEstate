@@ -47,13 +47,13 @@ class ApprovalGate(models.AbstractModel):
                 stage=APPROVAL_STAGES.get(stage, {}).get('label', stage),
                 company=company.name))
 
-        return bool(set(groups.ids) & set(user.groups_id.ids))
+        return bool(set(groups.ids) & set(user.group_ids.ids))
 
     def _matched_approver_group(self, stage, user=None):
         """Which configured group the user matched on, for the audit row."""
         user = user or self.env.user
         groups = self._approval_company()._approver_groups(stage)
-        return next((g for g in groups if g in user.groups_id), self.env['res.groups'])
+        return next((g for g in groups if g in user.group_ids), self.env['res.groups'])
 
     def _require_approval(self, stage, message=None):
         """Gate + raise. The single call site shape for an approval check."""

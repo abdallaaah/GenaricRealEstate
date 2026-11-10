@@ -24,11 +24,11 @@ class TestAcl122(TransactionCase):
         self.user = self.env['res.users'].create({
             'name': 'acl_plain', 'login': 'acl_plain',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id])]})
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
         self.manager = self.env['res.users'].create({
             'name': 'acl_mgr', 'login': 'acl_mgr',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id,
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref(MGR).id])]})
         self.partner = self.env['res.partner'].create({
             'name': 'ACL Customer', 'national_id': 'ACL-1'})
@@ -98,7 +98,7 @@ class TestAcl122(TransactionCase):
         approver = self.env['res.users'].create({
             'name': 'acl_approver', 'login': 'acl_approver',
             'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id, group.id])]})
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id, group.id])]})
         contract = self.env['sale.proposal'].with_user(self.user).create({
             'customer_id': self.partner.id, 'company_id': self.company.id})
         Audit = self.env['realestate.approval.audit']

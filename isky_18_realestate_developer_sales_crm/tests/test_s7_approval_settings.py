@@ -23,7 +23,7 @@ class TestS7ApprovalSettings(TransactionCase):
         return self.env['res.users'].create({
             'name': login, 'login': login, 'company_id': self.company.id,
             'company_ids': [(6, 0, [self.company.id])],
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id] + [g.id for g in groups])]})
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id] + [g.id for g in groups])]})
 
     def _contract(self):
         return self.env['sale.proposal'].create({

@@ -248,7 +248,7 @@ class TestStep5InstallmentsAndSplit(TransactionCase):
         group = self.env.ref('isky_18_realestate_developer_sales_crm.group_manual_paid_installment',
                              raise_if_not_found=False)
         self.assertTrue(group, "the manual-paid group must exist in Mode B")
-        self.env.user.groups_id = [(4, group.id)]
+        self.env.user.group_ids = [(4, group.id)]
 
         before = self.env['account.move'].search_count([])
         line.paid = True

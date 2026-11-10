@@ -39,11 +39,11 @@ class TestPhase6Settings(TransactionCase):
         # base.group_system, and that is the access this test exercises
         self.settings_admin = self.env['res.users'].create({
             'name': 'p6_admin', 'login': 'p6_admin', 'email': 'p6_admin@example.com',
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id,
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
                                   self.env.ref('base.group_system').id])]})
         self.plain_user = self.env['res.users'].create({
             'name': 'p6_plain', 'login': 'p6_plain', 'email': 'p6_plain@example.com',
-            'groups_id': [(6, 0, [self.env.ref('base.group_user').id])]})
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
 
     def _tab(self, user=None):
         """The fully-inherited arch of our settings tab, as the given user sees it."""
