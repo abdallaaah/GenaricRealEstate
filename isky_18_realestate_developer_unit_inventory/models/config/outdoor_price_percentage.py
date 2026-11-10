@@ -43,11 +43,11 @@ class UnitTypeConfiguration(models.Model):
         default=1.0,
     )
 
-    _sql_constraints = [
-        ('unique_building_unit_type',
-         'unique(building_id, unit_type)',
-         'Configuration already exists for this Building and Unit Type')
-    ]
+    # Odoo 20: _sql_constraints removed; declare models.Constraint attributes instead.
+    _unique_building_unit_type = models.Constraint(
+        'unique(building_id, unit_type)',
+        'Configuration already exists for this Building and Unit Type',
+    )
 
     @api.model_create_multi
     def create(self, vals_list):

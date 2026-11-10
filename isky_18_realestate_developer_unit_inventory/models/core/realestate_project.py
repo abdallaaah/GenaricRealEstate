@@ -47,10 +47,11 @@ class RealestateProject(models.Model):
     company_id = fields.Many2one("res.company", default=lambda self: self.env.company)
     analytic_account_id = fields.Many2one(comodel_name="account.analytic.account")
 
-    _sql_constraints = [
-        ('abbreviation_company_unique', 'unique(abbreviation, company_id)',
-         'A project code must be unique per company.'),
-    ]
+    # Odoo 20: _sql_constraints removed; declare models.Constraint attributes instead.
+    _abbreviation_company_unique = models.Constraint(
+        'unique(abbreviation, company_id)',
+        'A project code must be unique per company.',
+    )
 
     def compute_location(self):
         for rec in self:

@@ -15,7 +15,7 @@ class FloorArea(models.Model):
         ('zone', 'Zone'),
         ('real.estate.building', 'Building'),
         ('realestate.project', 'Project')
-    ], string='Parent reference', required="1")
+    ], string='Parent reference', required=True)
 
     location = fields.Char(compute='compute_floor_area_location')
     project_phases_ids = fields.Many2many('real.estate.project.phase')

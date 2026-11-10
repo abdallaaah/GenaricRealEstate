@@ -50,10 +50,11 @@ class RealestateHierarchyLevel(models.Model):
     level_type = fields.Selection(MIDDLE_LEVEL_SELECTION, required=True)
     sequence = fields.Integer(default=10)
 
-    _sql_constraints = [
-        ('template_level_type_unique', 'unique(template_id, level_type)',
-         'A level can only appear once in a hierarchy template.'),
-    ]
+    # Odoo 20: _sql_constraints removed; declare models.Constraint attributes instead.
+    _template_level_type_unique = models.Constraint(
+        'unique(template_id, level_type)',
+        'A level can only appear once in a hierarchy template.',
+    )
 
     def _locked_projects(self):
         templates = self.mapped('template_id')

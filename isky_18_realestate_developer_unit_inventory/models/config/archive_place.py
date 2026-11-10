@@ -30,7 +30,6 @@ class ArchivePlace(models.Model):
         help="Uncheck to archive this location"
     )
 
-    _sql_constraints = [
-        ('name_unique', 'unique(name)', 'Archive location name must be unique!'),
-        ('code_unique', 'unique(code)', 'Archive location code must be unique!')
-    ]
+    # Odoo 20: _sql_constraints removed; declare models.Constraint attributes instead.
+    _name_unique = models.Constraint('unique(name)', 'Archive location name must be unique!')
+    _code_unique = models.Constraint('unique(code)', 'Archive location code must be unique!')

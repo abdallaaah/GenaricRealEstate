@@ -5,7 +5,7 @@ class BusinessUnitType(models.Model):
     _name = 'business.unit.type'
     _description = 'Business Unit Type'
 
-    name = fields.Char(string='Type Name', required=True, unique=True)
+    name = fields.Char(string='Type Name', required=True)
     label = fields.Char(string='Label', help='Display label for the type')
 
     def _get_or_create_types(self):

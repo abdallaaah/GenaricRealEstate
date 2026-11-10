@@ -15,7 +15,7 @@ class RealEstateBuilding(models.Model):
     parent_source_id = fields.Reference([
         ('zone', 'Zone'),
         ('realestate.project', 'Project')
-    ], string='Parent reference', required=1)
+    ], string='Parent reference', required=True)
     location = fields.Char(compute='compute_building_location')
     project_phases_ids = fields.Many2many('real.estate.project.phase')
     project_type_ids = fields.Many2many('realestate.project.type', string='Type', required=True)

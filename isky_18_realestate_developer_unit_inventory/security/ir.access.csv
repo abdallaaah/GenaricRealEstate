@@ -1,0 +1,66 @@
+id,name,model_id,group_id/id,operation,domain
+access_real_estate_project,access.real.estate.project,realestate.project,,crud,
+access_real_estate_project_type,access.real.estate.project.type,realestate.project.type,base.group_user,crud,
+access_real_estate_unit_model,access.real.estate.unit.model,real.estate.unit,,crud,
+access_unit_design_model,access.unit.design.model,unit.design,base.group_user,crud,
+access_cluster,access.cluster,cluster,,crud,
+access_floor,access.floor,floor,,crud,
+access_floor_area,access.floor.area,floor.area,,crud,
+access_zone,access.zone,zone,,crud,
+access_real_estate_building_model,access.real.estate.building.model,real.estate.building,base.group_user,crud,
+access_price_plan_line,access_price_plan_line,price.plan.line,,crud,
+access_real_estate_feature,access.real.estate.feature,real.estate.feature,base.group_user,crud,
+access_real_estate_facility,access.real.estate.facility,real.estate.facility,base.group_user,crud,
+access_real_estate_nearby_connectivity,access.real.estate.nearby.connectivity,real.estate.nearby.connectivity,base.group_user,crud,
+access_real_estate_project_phase,access_real_estate_project_phase,real.estate.project.phase,base.group_user,crud,
+access_counter_counter,access_counter_counter,realestate.counter,,crud,
+access_gas_counter_counter,access_gas_counter_counter,realestate.gas.counter,,crud,
+access_water_counter_counter,access_water_counter_counter,realestate.water.counter,,crud,
+access_landline_counter,access_landline_counter,realestate.landline.counter,,crud,
+access_internet,access_internet,realestate.internet,,crud,
+access_parking_template,access.parking.template,parking.template,,crud,
+access_block_unit_wizard,access.block.unit.wizard,blocked.unit.reason,,crud,
+access_residential_sub_type,access_residential_sub_type,residential.sub.type,,crud,
+access_premiums_premiums,access_premiums_premiums,premiums.premiums,,crud,
+access_block_reason_admin,access_block_reason_admin,block.reason,real_state_project_admin_group,crud,
+access_block_reason_user,access_block_reason_user,block.reason,real_state_project_user_group,r,
+access_archive_place,access_archive_place,archive.place,,crud,
+access_unit_type_configuration,access_unit_type_configuration,real.estate.unit.type.configuration,,crud,
+access_medical_type,access_medical_type,medical.type,base.group_user,crud,
+access_office_type,access_office_type,office.type,,crud,
+access_parking_area_configuration,access_parking_area_configuration,parking.area.configuration,,crud,
+access_business_unit_type,access.business.unit.type,business.unit.type,,crud,
+access_unit_estimate_delivery,access.unit.estimate.delivery,unit.estimate.delivery,,crud,
+access_developer_project,access.developer.project,developer.project,,crud,
+access_neighborhood_neighborhood,access.neighborhood.neighborhood,neighborhood.neighborhood,,crud,
+access_res_country_city,access.res.country.city,res.country.city,,crud,
+access_realestate_hierarchy_template,access.realestate.hierarchy.template,realestate.hierarchy.template,base.group_user,crud,
+access_realestate_hierarchy_level,access.realestate.hierarchy.level,realestate.hierarchy.level,base.group_user,crud,
+access_down_payment_increase,access_down_payment_increase,down.payment.increase,,crud,
+access_installment_template,access_installment_template,installment.template,,crud,
+access_maintenance_template,access_maintenance_template,maintenance.template,,crud,
+real_estate_facility_company_rule,real_estate_facility_company_rule,real.estate.facility,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+real_estate_feature_company_rule,real_estate_feature_company_rule,real.estate.feature,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+real_estate_nearby_connectivity_company_rule,real_estate_nearby_connectivity_company_rule,real.estate.nearby.connectivity,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+user_real_state_project_assigned_rule,User Project Assigned,realestate.project,real_state_project_user_group,crud,"[('id', 'in', user.realestate_project_ids.ids)]"
+admin_real_state_project_assigned_rule,Admin Project Assigned (all),realestate.project,real_state_project_admin_group,crud,"[(1, '=', 1)]"
+user_real_state_unit_assigned_rule,User Unit Assigned,real.estate.unit,real_state_project_user_group,crud,"[('project_id', 'in', user.realestate_project_ids.ids)]"
+admin_real_state_unit_assigned_rule,Admin Unit Assigned,real.estate.unit,real_state_project_admin_group,crud,"[(1, '=', 1)]"
+user_real_state_cluster_assigned_rule,User Cluster Assigned,cluster,real_state_project_user_group,crud,"[('project_id', 'in', user.realestate_project_ids.ids)]"
+admin_real_state_cluster_assigned_rule,Admin Cluster Assigned,cluster,real_state_project_admin_group,crud,"[(1, '=', 1)]"
+user_real_state_floor_assigned_rule,User Floor Assigned,floor,real_state_project_user_group,crud,"[('project_id', 'in', user.realestate_project_ids.ids)]"
+admin_real_state_floor_assigned_rule,Admin Floor Assigned,floor,real_state_project_admin_group,crud,"[(1, '=', 1)]"
+user_real_state_floor_area_assigned_rule,User Floor area Assigned,floor.area,real_state_project_user_group,crud,"[('project_id', 'in', user.realestate_project_ids.ids)]"
+admin_real_state_floor_area_assigned_rule,Admin Floor area Assigned,floor.area,real_state_project_admin_group,crud,"[(1, '=', 1)]"
+user_real_state_building_assigned_rule,User Building Assigned,real.estate.building,real_state_project_user_group,crud,"[('project_id', 'in', user.realestate_project_ids.ids)]"
+admin_real_state_building_assigned_rule,Admin Building Assigned,real.estate.building,real_state_project_admin_group,crud,"[(1, '=', 1)]"
+real_estate_unit_company_rule,real estate unit company,real.estate.unit,,crud,"[('company_id', 'in', company_ids + [False])]"
+cluster_company_rule,cluster company,cluster,,crud,"[('company_id', 'in', company_ids + [False])]"
+floor_area_company_rule,floor area company,floor.area,,crud,"[('company_id', 'in', company_ids + [False])]"
+floor_company_rule,floor company,floor,,crud,"[('company_id', 'in', company_ids + [False])]"
+zone_company_rule,zone company,zone,,crud,"[('company_id', 'in', company_ids + [False])]"
+real_estate_building_company_rule,real estate building company,real.estate.building,,crud,"[('company_id', 'in', company_ids + [False])]"
+realestate_project_company_rule,real estate project company,realestate.project,,crud,"[('company_id', 'in', company_ids + [False])]"
+real_estate_project_phase_company_rule,real estate project phase company,real.estate.project.phase,,crud,"[('company_id', 'in', company_ids + [False])]"
+unit_design_company_rule,Unit Design: Restrict by Company,unit.design,,crud,"[('company_id', 'in', company_ids + [False])]"
+realestate_project_type_company_rule,Real Estate Project Type: Restrict by Company,realestate.project.type,,crud,"[('company_id', 'in', company_ids + [False])]"

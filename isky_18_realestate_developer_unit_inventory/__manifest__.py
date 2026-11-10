@@ -30,7 +30,7 @@ real_estate_unit_contract_ext.py and analytic_account_autocreate_ext.py there.
     ],
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         # Phase 3c step 1: the UI for L0's own models, moved out of the legacy modules.
         # Views before menus, because a menuitem needs its action to exist already.
         'views/archive_place.xml',

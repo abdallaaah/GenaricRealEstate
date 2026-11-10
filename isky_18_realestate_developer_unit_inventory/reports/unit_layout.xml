@@ -7,7 +7,6 @@
         <field name="model">real.estate.unit</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">isky_18_realestate_developer_unit_inventory.report_unit_plan_document</field>
-        <field name="report_file">isky_18_realestate_developer_unit_inventory.report_unit_plan_document</field>
         <field name="binding_model_id" ref="isky_18_realestate_developer_unit_inventory.model_real_estate_unit"/>
         <field name="binding_type">report</field>
         <field name="paperformat_id" ref="base.paperformat_euro"/>
