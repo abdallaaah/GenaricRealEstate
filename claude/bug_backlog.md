@@ -506,3 +506,120 @@ survives, so even their subjects are unknown.
     files are under `claude/` with zero outside. Logs: `claude/logs/gitignore_before.txt` and
     `gitignore_after.txt`. The docs still need a commit to gain history - the rule change only
     makes them visible.
+
+83. **FIXED 2026-11-18 — v20 removed single-dict `create()`; 13 overrides in the isky real-estate modules
+    still take one.** Found 2026-11-17 by the first full test-suite run on Odoo 20 (gate
+    `claude/logs/b13_modeb.log`, run `20261117-233043-303354`): **36 of 122 tests error** with
+    `AttributeError: 'list' object has no attribute 'get'` or `TypeError: list indices must be
+    integers or slices, not str`. In v20 every `create` arrives through
+    `api.model_create_multi`'s wrapper (`odoo/orm/decorators.py:326-330`), which normalises a
+    single dict to a list before the override runs, so an `@api.model def create(self, vals)`
+    override receives `[{...}]` and every `vals.get(...)` / `vals['x']` fails.
+
+    The 13: `sales_crm/models/core/` sale_proposal.py:1980, sale_proposal_crm_ext.py:9,
+    sale_reservation.py:900, crm_lead.py:843, eoi.py:336, broker_claim.py:280,
+    broker_contract.py:50, broker_unit.py:337, installment_penalty.py:31, account_payment.py:255,
+    mail_message.py:8; `commission/models/core/project_commission_crm.py:58`;
+    `sales_cheques/models/cheque_manage.py:853`. Each needs
+    `@api.model_create_multi` + `def create(self, vals_list)` + a loop. Three more outside the
+    real-estate stack (`isky_employee_custodies` ×2, `isky_hr_egypt_social_insurance` ×1) are not
+    v20-migrated yet and are out of this scope.
+
+    **This is a RUNTIME breaker, invisible to the install loop** - the same lesson as B12. Every
+    one of these models fails on the first record a user creates.
+
+    **FIXED 2026-11-18.** All 13 converted to `@api.model_create_multi` + `vals_list`, each body
+    preserving its own single-record semantics by looping; see the decisions log, "2026-11-18 -
+    #83". Measured: Mode B's full suite went from **3 failed + 65 errors of 122** to
+    **0 failed + 0 errors** on everything outside #84/#85, with **zero new failures** (the
+    before/after failure sets were diffed test-by-test, not counted). Every create override in
+    the v20-migrated modules is now `@api.model_create_multi`; a grep for
+    `def create(self, vals)` / `(self, values)` across `isky_18_*` returns nothing.
+
+    Fixing it exposed **four** consequences of B13 that the crash had been masking, all logged
+    in the decisions log and all fixed: two `sudo()` calls on automatic machinery
+    (`_get_default_maintenance_template`, `_commission_build`), the new commission groups being
+    granted to **nobody** (now wired into the sales chain by owner decision), and
+    `test_phase4_commission` reading commission as a plain salesperson.
+
+84. **FIXED 2026-11-18 — v20 removed `ir.config_parameter.get_param` / `set_param`; 49 call sites.** Found in
+    the same run: 10 tests error with `AttributeError: 'ir.config_parameter' object has no
+    attribute 'set_param'`. v20 replaced the pair with typed accessors -
+    `get_bool/get_int/get_float/get_str` and `set_bool/set_int/set_float/set_str`
+    (`odoo/addons/base/models/ir_config_parameter.py:66-130`); neither `get_param` nor `set_param`
+    exists any more. 42 `get_param(` and 7 `set_param(` calls across 15 isky_18 files. The 33
+    `config_parameter=` field declarations are NOT affected - core's settings machinery handles
+    those. Also a runtime breaker, invisible to the install loop.
+
+    **FIXED 2026-11-18.** All 49 converted, each accessor chosen from the key's **declared**
+    `res.config.settings` field type rather than from how the call site cast it: 25 `get_int`
+    (Many2one ids + Integer), 8 `get_bool`, 3 `get_float`, 6 `get_str` + 7 `set_str` (the two
+    migration hooks and the tests driving them, where the transfer is type-agnostic). The
+    `int(...)`/`float(...)` wrappers are gone - the accessor returns the type and falls back to
+    the default on a malformed value instead of raising. See the decisions log, "2026-11-18 -
+    #84". Measured: both modes went from 15 failing of 150 to **3 of 150** - exactly #85's three
+    one-offs, identical in Mode A and Mode B - with **zero new failures** (sets diffed
+    test-by-test). `claude/scripts/lint_client_values.py`'s key regex was widened to the new
+    accessor names in the same change, so check 2 did not silently stop covering the code-side
+    keys; verified by feeding it the new call sites.
+
+    The migration **fixes a v18 bug** as an unavoidable side effect - see #87.
+
+85. **OPEN — three one-off v20 runtime breakers from the same run**, each one test:
+    `AttributeError: 'customer.ownership' object has no attribute '_inherit'` (a model reading its
+    own `_inherit`, which v20 no longer exposes that way);
+    `TestPhase8Broker`'s `res.partner.company_type` assertion; and `TestPhase6Settings` failing on
+    `['display_name', 'id']` where it expects every isky-declared setting field to be declared.
+    Each needs reading before it is classed - they are not obviously one cause.
+
+    **FIXED in the same session (2026-11-17), part of B13:** two `TestAcl122` tests read
+    `security/ir.model.access.csv`, the v18 filename (v20 is `ir.access.csv`), and parsed
+    `model_id` as a `model_<name>` xmlid rather than the plain model name v20's CSV carries.
+    `test_no_acl_row_grants_access_to_every_user` was also asserting the v18 meaning of a
+    groupless row ("grants to everyone"); renamed to
+    `test_no_acl_row_is_groupless_with_an_empty_domain`, same assertion, v20's reason.
+
+86. **OPEN — 35 remaining non-sudo reads of the 44 B13-gated models; unknown how many are on an
+    ordinary user's path.** A repo-wide sweep on 2026-11-18 found 37 direct
+    `self.env['<gated model>'].search/browse(...)` calls with no `sudo()` across the isky_18
+    modules. Two were proven broken by the test suite and fixed (see the decisions log,
+    "the two ACL consequences #83 uncovered"); the other 35 are unverified either way.
+
+    The risk is specific: before B13 these models had groupless ACL rows, which on v18 meant
+    "readable by every internal user", so no call site ever needed `sudo()`. v20 made groupless
+    rows grant nothing, and the two-layer conversion put real groups on them - so any of these
+    35 sites reached by a user who does not hold the relevant group now raises `AccessError`.
+
+    Most are probably fine (inventory code read by users who hold the inventory group), which is
+    exactly why they must not be blanket-sudo'd: that would hide real permission questions. The
+    densest files are `unit_inventory/models/core/real_estate_unit.py` (11 sites),
+    `sales_crm/models/core/sale_proposal.py` (4) and `sale_reservation.py` (3, one now fixed),
+    plus `construction/report/progress_report.py` (4). The cheapest way to find the real ones is
+    more flow tests under `with_user(...)` for each persona, not another source sweep - the ACL
+    test proves per-group permissions and by construction cannot catch this class.
+
+87. **v18 BUG, FIXED ON v20 AS A SIDE EFFECT OF #84 — three Boolean settings could not be turned
+    off.** On v18, `ir.config_parameter.get_param` returned the stored **string**, so a setting
+    stored as `'False'` was **truthy**. Four readers took the value bare and tested it with
+    `if value:`, which meant unticking the box in Settings had no effect:
+
+    - `realestate.apply_cents_in_last_line` and `realestate.apply_to_nearer_ten`
+      (`sales_crm/models/core/sale_reservation.py:1529-1530`) - installment rounding applied
+      whether or not the boxes were ticked.
+    - `realestate.enable_unit_hold` (`sales_crm/models/core/crm_lead.py:2334,2356`) - the Unit
+      Hold feature and its release cron stayed on.
+    - `realestate.enable_reservation_expiry_cron`
+      (`sales_crm/models/core/sale_reservation.py:2033,2060`) - the reservation expiry cron kept
+      expiring reservations, and the remaining-time compute kept running.
+
+    The same two rounding keys were read **correctly** elsewhere in the same codebase -
+    `unit_inventory/models/config/installment_mixin.py:15-17` compared `== 'True'` - which is what
+    identified this as an inconsistency rather than an intended reading.
+
+    **Fixed 2026-11-18** by #84's migration to `get_bool`, which parses through `str2bool`
+    (`odoo/tools/misc.py:439`). There is no way to reproduce the old behaviour in v20 and no
+    reason to. **Client impact:** on any Odoo 18 database these three features were effectively
+    always-on regardless of their settings; after the v20 upgrade they will start obeying the
+    stored value, so a client who believed a feature was off and left the box unticked sees the
+    behaviour change - and a client who relied on the behaviour while the box was unticked loses
+    it until they tick it. Worth checking each client's stored values before the upgrade lands.

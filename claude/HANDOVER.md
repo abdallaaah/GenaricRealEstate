@@ -1,5 +1,13 @@
 # HANDOVER — GenaricRealEstate, branch `developer_18`
 
+## Where things live — branch rule (owner, 2026-11-11)
+
+- **`v20_migration`** (worktree at `/opt/odoo/odoo18/odoo/custom/general_v20`): a clean copy of the
+  generic product being upgraded to **Odoo 20**. It is **NOT** the Phase 9 target branch.
+- **`developer_18`**: reference for the old Odoo 18 work only. No new work goes there.
+- **Client databases (Odoo 18)** run from **separate repositories**; nothing from this repo is
+  moved to them now.
+
 **This file was rebuilt on 2026-11-09 and is not the original.** The original `HANDOVER.md` was
 lost with the rest of `claude/` and is **not in the recovery pack at all** - `RECOVERY_MANIFEST.md`
 lists six restored files and this is not one of them. Everything below is either traceable to
@@ -45,7 +53,7 @@ Verified in the repository today, not from a report:
 | 7 — Client values | **CLOSED** | `[RECONSTRUCTED]` <!-- transcript line 1080 --> |
 | 8 — Broker branch | **CLOSED** | `[RECONSTRUCTED]` <!-- transcript line 1192 --> |
 | 3c — UI migration | steps 1 and 2a **CLOSED**; steps 2b, 3, 4, 5, 6 **NOT RECOVERED** | <!-- transcript line 1204 --> / <!-- transcript line 1214 --> |
-| 9 — Extract core | **ON HOLD**, pending its target branch | original snapshot |
+| 9 — Extract core | **ON HOLD** — target branch still to confirm; `v20_migration` is a clean v20 copy, not the target (owner 2026-11-11). Any Phase 9 step is confirmed with the owner first. | original snapshot |
 
 ## Next action
 

@@ -45,6 +45,7 @@ Last updated: 2026-11-06. Source plans: `implementation_plan.md` and `implementa
   are already assigned to it.
 * Phase 8 (Broker branch): **NOT STARTED**.
 * Phase 9 (Extract core): **ON HOLD** — target branch to be confirmed.
+* Phase 9: On hold. Target branch not decided. v20_migration is a clean v20 copy, not the target. (owner 2026-11-11)
    * Accepted for now: `sales_crm` still hard-depends on `arkzayed_18_gt_cheque_management`.
    * `sales_cheques` is DEFERRED to Phase 3, together with the guard pattern. Not created as an
      empty shell.
@@ -1532,3 +1533,200 @@ company field / settings field        = both gone
 **All four database gates green, zero failures anywhere.** The suite is 132 tests (the
 2026-11-08 file's 12 were replaced by 11). CLOSED as implementation; the **merge** waits on the
 owner confirming SG-D1's consequence (the Sales Team Lead no longer signs). Nothing committed.
+
+---
+
+## B13 — v20 ACL conversion: CLOSED and verified (2026-11-17)
+
+The two-layer conversion decided on 2026-11-15 is now complete and proven. See
+`decisions_log.md`, "2026-11-17 — B13 follow-through" for the decisions; this is the evidence.
+
+### What changed in this session
+
+| File | Change |
+|---|---|
+| `commission/security/ir.access.csv` | +2 rows: `project.commission` had **no ACL row at all** (a concrete model with views and a One2many from `developer.project`) → `commission_user_group` = `r`, `commission_admin_group` = `crud`, under new ids so they cannot collide with `realestate.project.commission`'s |
+| `unit_inventory/security/ir.access.csv` | −5 dead rows (`access_real_estate_project`, `access_real_estate_unit_model`, `access_cluster`, `access_floor`, `access_floor_area`): groupless with an empty domain, so in v20 they grant and restrict nothing. All five models keep their full grouped assigned-project rules, so the removal is access-neutral |
+| `sales_crm/tests/test_acl_v20_two_layer.py` | **new, 7 tests**, every one through `with_user(...)` |
+| `sales_crm/tests/test_acl_12_2.py` | two v18-era tests repaired: they read `security/ir.model.access.csv` (v20 is `ir.access.csv`) and parsed `model_id` as a `model_<name>` xmlid; `test_no_acl_row_grants_access_to_every_user` asserted the v18 meaning of a groupless row and is renamed `test_no_acl_row_is_groupless_with_an_empty_domain` — same assertion, v20's reason |
+| `claude/scripts/lint_acl_v20.py` | **new** — the file-level half of the gate (no database) |
+| `claude/scripts/b13_ui_sweep.py` | **new** — opens every visible menu's action as a User-group user |
+| `claude/scripts/run_gate.sh` | `GRE_DB_USER` (default `odoo20`) and odoo20 defaults for `GRE_ODOO_BIN`/`GRE_PYTHON` — the hardcoded `odoo18` is what failed `acl_upgrade_20261115_112654.log` |
+| `claude/scripts/lint_s4_views.py`, `lint_client_values.py` | stale allowlists after the B6/B8/B9 model moves; both were **already red** before this session's edits |
+
+### The test, and what each of its 7 assertions pins
+
+| Test | What it pins |
+|---|---|
+| `test_user_group_grants_exactly_its_csv_operations` | a user holding ONLY the User group gets the operations its CSV row names and **no others** — read for the 38 plain-pattern models, `cru` for `arkzayed.construction.progress`, read from the file rather than assumed |
+| `test_admin_group_grants_crud_through_the_implication` | a user holding ONLY the Admin group gets every operation its row names |
+| `test_admin_group_implies_user_group` | the second half of the owner's rule, for all three pairs |
+| `test_every_acl_model_is_reachable` | **the B13 symptom itself** — no model named in an isky CSV grants read to nobody |
+| `test_plain_internal_user_is_not_granted_the_two_layer_models` | the grants are real: without the group there is no access |
+| `test_no_model_is_granted_nothing` | the invariant, read back from the loaded `ir.access` records rather than the files |
+| `test_every_csv_group_xmlid_resolves` | a `group_id/id` typo is an install failure; named here instead |
+
+The model list is read from the four CSVs at runtime, so the test tracks the decision rather than
+a 44-name snapshot. Its first run earned its keep by flagging `vendor.commitment` — which turned
+out to be the test's own persona being too narrow (that model is granted through
+`group_vendor_commitment_user`, a fourth group outside the three pairs); the persona now holds
+every group the CSVs reference.
+
+### Gates
+
+| Gate | Log | Run ID | Start | Exit | Result |
+|---|---|---|---|---|---|
+| Lints ×5 (`lint_acl_v20`, `lint_guard_pattern`, `lint_s4_views`, `lint_client_values`, `dep_graph`) | — | — | 2026-11-17 | **0** | all five pass |
+| Mode B, full suite | `claude/logs/b13_modeb.log` | `20261117-233043-303354` | 2026-11-17 23:30:43 EET | **1** | installs clean; **3 failed, 65 error(s) of 122** — see below |
+| Mode B, B13 class | `claude/logs/b13_acl_only.log` | `20261117-233923-306407` | 2026-11-17 23:39:23 EET | **0** | 0 failed, 0 error(s) of **7** |
+| Mode A, B13 class + the 2 repaired ACL tests | `claude/logs/b13_modea.log` | `20261117-234523-309992` | 2026-11-17 23:45:23 EET | **0** | 0 failed, 0 error(s) of **9** |
+| Mode A, menu/action sweep as a User-group user | `claude/logs/b13_ui_sweep.log` | `20261117-235327-312897` | 2026-11-17 23:53:27 EET | **0** | 146 menus visible, **96 window actions opened, zero failures**; Settings opens clean as admin |
+
+Installed module states for both databases are **byte-identical** to the 2026-11-15 baselines
+(`modeb_final_states.txt`, `modea_final_states.txt`) — no module silently dropped.
+
+### The Mode B full-suite red is NOT B13
+
+2026-11-17 was the **first time the test suite ran on Odoo 20 at all** (the 2026-11-10 green runs
+were Odoo 18). It surfaced three new runtime breaker classes, all invisible to the install loop —
+the same lesson as B12 — and all logged as backlog **#83, #84, #85**:
+
+- **#83** — v20 removed single-dict `create()`. 13 `@api.model def create(self, vals)` overrides in
+  the isky real-estate modules now receive `[{...}]`, because every `create` arrives through
+  `api.model_create_multi`'s wrapper (`odoo/orm/decorators.py:326-330`). **36 of the 68 failures.**
+- **#84** — v20 removed `ir.config_parameter.get_param` / `set_param` in favour of typed
+  `get_bool/get_int/get_float/get_str` + `set_*`. 49 call sites in 15 files. **10 failures.**
+- **#85** — three one-offs (`customer.ownership._inherit`, `res.partner.company_type`, a
+  settings-field assertion), plus the two ACL tests this session fixed.
+
+**B13 itself is CLOSED.** Nothing committed.
+
+---
+
+## #83 — the `create()` multi migration: CLOSED and verified (2026-11-18)
+
+v20 routes every `create` through `api.model_create_multi`'s wrapper
+(`odoo/orm/decorators.py:326-330`), which normalises a single dict to a list **before** the
+override runs, so 13 `@api.model def create(self, vals)` overrides received `[{...}]` and died on
+the first `vals.get(...)`. A runtime breaker: the install was clean and each model failed on the
+first record a user created. See `decisions_log.md`, "2026-11-18 — #83" for the three conversion
+shapes and the two behaviour questions decided along the way.
+
+### Result
+
+| Gate | Log | Run ID | Exit | Result |
+|---|---|---|---|---|
+| Lints ×5 | — | — | **0** | all pass |
+| Mode B, full (4 module tags) | `claude/logs/b83x_modeb.log` | `20261118-013544-346039` | 1 | **15 failing of 150** |
+| Mode A, full (4 module tags) | `claude/logs/b83x_modea.log` | `20261118-014820-350098` | 1 | **15 failing of 150** |
+| Mode A, menu/action sweep as a User-group user | `claude/logs/b83_ui_sweep.log` | `20261118-021920-360737` | **0** | 146 menus, 96 window actions, **zero failures**; Settings clean as admin |
+
+Both modes now fail on **exactly the same 15 tests, and every one of them is #84 or #85** — 12 on
+`ir.config_parameter.get_param`/`set_param`, and the three one-offs
+(`customer.ownership._inherit`, `res.partner.company_type`, the settings-section assertion).
+**Nothing from #83 or B13 remains in either mode.** The starting point was 3 failed + 65 errors
+of 122 (`b13_modeb.log`); the before/after failure sets were diffed test-by-test at each step, not
+counted, and **zero new failures** were introduced at any point.
+
+Every create override in the v20-migrated modules is now `@api.model_create_multi`; a grep for
+`def create(self, vals)` / `(self, values)` across `isky_18_*` returns nothing.
+
+### Fixing #83 exposed four B13 consequences the crash had been masking
+
+All four are in `decisions_log.md` under 2026-11-18, and all four are fixed:
+
+1. **`_get_default_maintenance_template`** (`sale_reservation.py:264`) - a Many2one `default=`,
+   so it ran for every user creating a reservation and read the now-gated
+   `maintenance.template`. `sudo()`: picking a default from a configuration table is a system
+   read.
+2. **`_commission_build`** (`commission_hierarchy_engine.py:147`) - automatic machinery firing on
+   every reservation/EOI/contract write, against the now-gated commission models. `sudo()` plus
+   **`with_company(...)`**, which is not optional: `_commission_basis_allows` falls back to
+   `self.env.company`, and under sudo that would silently become the superuser's company and
+   flip eligibility to an empty hierarchy.
+3. **The new commission groups were granted to nobody.** B13 created
+   `commission_user_group`/`commission_admin_group` holding the only grants on 9 models, and
+   nothing implied them - so from a fresh install **no user at all, the admin included**, could
+   read commission data that v18 showed every internal user. Owner decision 2026-11-18: wire
+   them into the existing sales chain. Verified by reading `res_groups_implied_rel` back out of
+   `b83x_modea`:
+
+   ```
+   sales_team_lead_group   -> commission_user_group
+   sales_manager_group     -> commission_admin_group   (and -> sales_team_lead_group)
+   commission_admin_group  -> commission_user_group
+   operation_manager_group -> sales_manager_group      (Director chains above it)
+   realestate.commission:  commission_user_group = r , commission_admin_group = crud
+   ```
+
+   So Team Lead reads commission, Manager and above administer it, and the plain salesperson
+   sees none - narrower than v18 by deliberate choice.
+4. **`test_phase4_commission` read as the wrong persona** - `_as_operator` returns the document
+   in the *operator's* environment, and that operator is a plain salesperson by design, so the
+   hierarchy was read by someone who may no longer see it. The reading persona was changed to
+   `sudo()` in four places; the documents are still created and built as the real user.
+
+### The coverage lesson, stated once
+
+`test_acl_v20_two_layer.py` caught **none** of the four. It asks "does group X grant operation Y
+on model M", which was always answered correctly - including by a group nobody holds. What caught
+all four were the **flow tests under `with_user(...)`** (`TestAcl122`, `TestPhase4Commission`),
+which drive a real persona through a real sequence. The two kinds of test are complementary; the
+ACL test is not a substitute for flow tests, and B13's closure should not have been read as
+proof that the permissions *work in use*.
+
+**#83 CLOSED. Nothing committed.** The remaining red is #84 (49 call sites) and #85 (3 one-offs).
+
+---
+
+## #84 — `ir.config_parameter` typed accessors: CLOSED and verified (2026-11-18)
+
+v20 removed `get_param`/`set_param` outright in favour of typed accessors
+(`odoo/addons/base/models/ir_config_parameter.py:66-130`). 49 call sites across 15 files, all
+runtime-only. See `decisions_log.md`, "2026-11-18 — #84" for how each accessor was chosen.
+
+### What was converted
+
+| Accessor | Sites | Chosen because |
+|---|---|---|
+| `get_int` | 25 | the key is declared `Many2one` (account/journal id) or `Integer` on `res.config.settings` |
+| `get_bool` | 8 | declared `Boolean` — 4 keys |
+| `get_float` | 3 | declared `Float` |
+| `get_str` + `set_str` | 6 + 7 | the two migration hooks and the tests driving them: a type-agnostic value transfer between keys of mixed type |
+
+The accessor is picked from the key's **declared field type**, not from how the call site cast
+it, so the `int(...)` / `float(...)` wrappers disappear — the accessor returns the type and, on a
+malformed stored value, logs a warning and returns the default rather than raising `ValueError`
+at the call site. Every falsiness guard was checked individually; the two functions that hand a
+value outward (`revenue_split._collection_config`, `sale_proposal._default_income_account`) keep
+returning `False` explicitly so their callers see no change.
+
+`claude/scripts/lint_client_values.py` was widened in the same change: its key regex matched only
+`get_param(`/`set_param(`/`config_parameter=`, so removing the first two would have made check 2
+**silently stop covering every code-side key**. Verified by feeding the new call sites through the
+compiled pattern, not by assuming.
+
+### Gates
+
+| Gate | Log | Run ID | Exit | Result |
+|---|---|---|---|---|
+| Lints ×5 | — | — | **0** | all pass |
+| Mode B, full | `claude/logs/b84_modeb.log` | `20261118-025728-371374` | 1 | **3 failing of 150** |
+| Mode A, full | `claude/logs/b84_modea.log` | `20261118-030147-373123` | 1 | **3 failing of 150** |
+| Mode A, menu/action sweep as a User-group user | `claude/logs/b84_ui_sweep.log` | `20261118-030657-374908` | **0** | 146 menus, 96 actions, zero failures |
+
+Both modes are down to **exactly the same three tests, and all three are #85** —
+`customer.ownership._inherit`, `res.partner.company_type`, and the settings-section assertion.
+**Zero new failures**, sets diffed test-by-test against `b83x_*`.
+
+### Session arc, for the record
+
+| Stage | Mode B | Mode A |
+|---|---|---|
+| First v20 suite run (B13 closed, #83/#84 unknown) | 68 failing of 122 | — |
+| After #83 + its four B13 consequences | 15 of 150 | 15 of 150 |
+| After #84 | **3 of 150** | **3 of 150** |
+
+**#84 CLOSED. Nothing committed.** Remaining: **#85** (3 one-offs), **#86** (35 unverified
+non-sudo reads of gated models), **#87** (the v18 Boolean bug this fixed — client impact to check
+before the upgrade ships).
