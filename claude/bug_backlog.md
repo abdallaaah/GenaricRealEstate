@@ -652,3 +652,37 @@ survives, so even their subjects are unknown.
     **Not yet run against any client database.** Those are client-owned Odoo 18 systems; pointing
     the script at them is the owner's call. Until that happens the client impact is measurable but
     still unmeasured.
+
+88. **OPEN — the `res.bank` → `res.partner` repoints carry stale ids on an in-place upgrade.**
+    Found 2026-11-18 while scoping the legacy cheque module. v20 **deleted `res.bank` outright** -
+    `odoo/addons/base/models/res_bank.py` no longer exists, and `res.partner.bank` survives with
+    the bank institution flattened into plain fields (`bank_name`, `street`, …), so there is no
+    bank record left to point a Many2one at.
+
+    The migration repointed four such fields to `res.partner`:
+    `accounting/models/account_payment.py:18` (`credit_bank_id`),
+    `construction/models/core/vendor_commitment.py:31`, and
+    `sales_cheques/models/sale_proposal.py` (`bank_id`, `bank_id_2`, `bank_id_3`).
+
+    **These are stored Many2one columns.** On a fresh install - which is all the Mode A/B gates
+    do - there is no data and no problem, which is why every gate is green. On an **in-place
+    18 → 20 upgrade** of a client database the columns already hold `res_bank` ids, and the field
+    now resolves them against `res_partner`:
+
+    - if an id exists in `res_partner` (likely - partner tables are far larger than bank tables,
+      so small bank ids almost certainly collide), the record **silently links to an unrelated
+      partner**. No error, wrong data.
+    - if it does not, Odoo's `ADD CONSTRAINT` for the new foreign key fails validation and the
+      **upgrade errors out** - loud, and the better of the two outcomes.
+
+    Not yet urgent: per HANDOVER the client databases run from separate repositories on Odoo 18
+    and nothing from this repo is moved to them yet, so no upgrade path is defined. Recorded now
+    while the cause is fresh, because by the time someone runs that upgrade the reason for these
+    four one-line repoints will not be obvious.
+
+    **What it needs:** a decision on what a bank should be in v20 for this product
+    (`res.partner`, or `res.partner.bank`, which is arguably more correct for a cheque since a
+    cheque is drawn on an account), and then an upgrade script that maps the old `res_bank` rows
+    to whatever that is and rewrites the four columns - not a code change. The same decision
+    governs the legacy cheque module's own `bank_id` fields and the `journal_id` it adds to
+    `res.bank`, so it should be taken once, for both.
