@@ -39,8 +39,11 @@ CLIENT_WORD_ALLOWLIST = {
 # in `depends` is a declared dependency, not a hidden coupling, and prose in a comment is neither.
 LEGACY_RECORD_REF = re.compile(
     r"""['\"](?:%s)\.[A-Za-z0-9_.]+['\"]""" % '|'.join(LEGACY_MODULES))
+# v20 (#84) replaced get_param/set_param with the typed accessors, so the key can appear after
+# any of them. The old two names are kept in the alternation on purpose: if one ever comes back
+# into the source this check must still see its key, rather than silently stop covering it.
 PARAM_KEY = re.compile(
-    r"""(?:config_parameter\s*=\s*|get_param\(\s*|set_param\(\s*)['"]([A-Za-z0-9_.]+)['"]""")
+    r"""(?:config_parameter\s*=\s*|(?:get|set)_(?:param|bool|int|float|str)\(\s*)['"]([A-Za-z0-9_.]+)['"]""")
 GENERIC_PREFIX = 'realestate.'
 
 # Every surviving reference from an isky module into a legacy one, with its owner. Each is a
@@ -54,7 +57,8 @@ ALLOWLIST = {
     'isky_18_realestate_developer_sales_crm/models/core/sale_proposal.py': 3,
     'isky_18_realestate_developer_sales_crm/models/core/real_estate_unit_contract_ext.py': 2,
     'isky_18_realestate_developer_sales_crm/wizard/sales_achievement_report.py': 2,
-    'isky_18_realestate_developer_commission/models/core/broker_claim.py': 1,
+    # moved to L2 by B9 (decisions log 2026-11-15); same single reference, new path.
+    'isky_18_realestate_developer_sales_crm/models/core/broker_claim.py': 1,
     'isky_18_realestate_developer_construction/wizard/report_wizard.py': 1,
     'isky_contract_template/views/sale_proposal_views.xml': 1,
     # --- portal templates the legacy CRM module owns (backlog #49 named these; Phase 3c).

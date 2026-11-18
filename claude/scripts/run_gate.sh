@@ -6,6 +6,9 @@
 # `claude/plan_status.md`, section "Test invocation" - the addons_path must list all four paths,
 # and `logfile` must NOT be set, so the run's output lands in the gate log.
 #
+# The role used to drop the database comes from GRE_DB_USER (default odoo20) and must match
+# `db_user` in that config. GRE_ODOO_BIN and GRE_PYTHON default to the odoo20 tree.
+#
 #   GRE_CONF=/path/to/gre_test.conf claude/scripts/run_gate.sh <db> <log-name> <modules> [tags]
 #
 #   db         database name, dropped and recreated
@@ -22,11 +25,15 @@ set -u
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CONF="${GRE_CONF:-$PWD/gre_test.conf}"
-ODOO_BIN="${GRE_ODOO_BIN:-/opt/odoo/odoo18/odoo/odoo-bin}"
-PYTHON="${GRE_PYTHON:-/opt/odoo/odoo18/venv18/bin/python3}"
+ODOO_BIN="${GRE_ODOO_BIN:-/opt/odoo/odoo20/odoo-bin}"
+PYTHON="${GRE_PYTHON:-/opt/odoo/odoo20/venv/bin/python3}"
+# The PostgreSQL role used to drop the test database. It must match `db_user` in $GRE_CONF.
+# Defaulted to odoo20 when the worktree moved to /opt/odoo/odoo20/custom/developer - the
+# hardcoded odoo18 is what failed acl_upgrade_20261115_112654.log.
+DB_USER="${GRE_DB_USER:-odoo20}"
 
 if [ "$#" -lt 3 ]; then
-    sed -n '2,20p' "${BASH_SOURCE[0]}"
+    sed -n '2,23p' "${BASH_SOURCE[0]}"
     exit 2
 fi
 if [ ! -r "$CONF" ]; then
@@ -48,7 +55,7 @@ PW="$(grep -oP '^db_password\s*=\s*\K.*' "$CONF")"
     echo "### ARGS=-i $MODULES --test-enable --test-tags /$TAGS --log-level=test"
 } > "$LOG"
 
-PGPASSWORD="$PW" dropdb -h localhost -U odoo18 --if-exists "$DB" >/dev/null 2>&1
+PGPASSWORD="$PW" dropdb -h localhost -U "$DB_USER" --if-exists "$DB" >/dev/null 2>&1
 
 "$PYTHON" "$ODOO_BIN" -c "$CONF" -d "$DB" \
     -i "$MODULES" --test-enable --test-tags "/$TAGS" \

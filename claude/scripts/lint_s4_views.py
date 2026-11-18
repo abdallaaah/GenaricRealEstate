@@ -36,6 +36,15 @@ CHECK1_EXCEPTIONS = {
      'real.estate.unit'),
     ('isky_18_realestate_developer_construction/views/unit_building_progress_views.xml',
      'real.estate.building'),
+    # B6/B8/B9 (v20 migration, decisions log 2026-11-15): job.level and the broker cluster moved
+    # DOWN from commission (L3) to sales_crm (L2) so L2 is installable standalone, and the owner's
+    # decision explicitly keeps their views and menus in commission - that is where the broker
+    # subsystem's UI belongs, and the dependency makes the reference valid. Check 1's rule (view
+    # lives with its model) is deliberately not applied to these four.
+    ('isky_18_realestate_developer_commission/views/job_level.xml', 'job.level'),
+    ('isky_18_realestate_developer_commission/views/broker_claim.xml', 'broker.claim'),
+    ('isky_18_realestate_developer_commission/views/broker_contract.xml', 'broker.contract'),
+    ('isky_18_realestate_developer_commission/views/broker_team_view.xml', 'broker.team'),
 }
 
 
