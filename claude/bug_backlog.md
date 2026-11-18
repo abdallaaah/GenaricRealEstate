@@ -618,7 +618,7 @@ survives, so even their subjects are unknown.
     more flow tests under `with_user(...)` for each persona, not another source sweep - the ACL
     test proves per-group permissions and by construction cannot catch this class.
 
-87. **v18 BUG, FIXED ON v20 AS A SIDE EFFECT OF #84 — three Boolean settings could not be turned
+87. **v18 BUG, FIXED ON v20 AS A SIDE EFFECT OF #84; CLIENT AUDIT TOOL READY 2026-11-18 — three Boolean settings could not be turned
     off.** On v18, `ir.config_parameter.get_param` returned the stored **string**, so a setting
     stored as `'False'` was **truthy**. Four readers took the value bare and tested it with
     `if value:`, which meant unticking the box in Settings had no effect:
@@ -643,3 +643,12 @@ survives, so even their subjects are unknown.
     stored value, so a client who believed a feature was off and left the box unticked sees the
     behaviour change - and a client who relied on the behaviour while the box was unticked loses
     it until they tick it. Worth checking each client's stored values before the upgrade lands.
+
+    **`claude/scripts/audit_87_boolean_settings.py` does that check** (added 2026-11-18). Read-only,
+    per database, prints only the settings that change with both behaviours side by side; exit 1
+    when any database is affected, so it can gate an upgrade script. Verified over five paths
+    including an injected bug condition - see the decisions log, "2026-11-18 - #87".
+
+    **Not yet run against any client database.** Those are client-owned Odoo 18 systems; pointing
+    the script at them is the owner's call. Until that happens the client impact is measurable but
+    still unmeasured.

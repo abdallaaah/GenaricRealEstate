@@ -2081,3 +2081,72 @@ guard that the set is non-empty still protects against the exclusion going too f
 **None of the three required a product change.** The suite's remaining red was entirely tests
 encoding v18 assumptions about the framework. Worth stating because the opposite was true for
 #83, #84 and B13, where the tests were right and the product was broken.
+
+## 2026-11-18 — sales_cheques: the breakers B3 predicted, found by scanning before installing
+
+`isky_18_realestate_developer_sales_cheques` has **never been installed on v20** - it depends on
+`arkzayed_18_gt_cheque_management`, which is version-compatible but uninstalled and unmigrated -
+so the five files #83/#84 changed in it have never executed. Rather than discover its breakers one
+install at a time, the whole catalogued set (B1-B13, #83, #84, plus `attrs=`, `states=`,
+`name_get`, `<tree>`, `_sql_constraints`) was scanned across the module at once. Two real classes
+came back; everything else is clean.
+
+- **B3 residue, exactly where the 2026-11-15 B3 entry predicted it would be.** That entry listed
+  this module as PENDING by name, and it still was: `models/res_config_settings.py:13`,
+  `models/res_company.py:16` and three sites in `tests/test_s8_cheque_settings.py`. Same faithful
+  map as everywhere else: `('deprecated', '=', False)` → `('active', '=', True)`.
+- **`res.bank` is removed in v20** (no `_name = 'res.bank'` anywhere in `odoo/addons/base`), and
+  `models/sale_proposal.py` declares three Many2ones to it - `bank_id`, `bank_id_2`, `bank_id_3`.
+  A Many2one to an unknown comodel fails field setup, so these alone would stop the module
+  installing. Repointed to `res.partner`, the same fix already applied to
+  `accounting/models/account_payment.py:18` (`credit_bank_id`) and
+  `construction/models/core/vendor_commitment.py:31`, so the three modules now agree.
+
+One finding was a **false positive in my own scan**, checked rather than assumed: `@api.constrains`
+is still correct in v20 (`odoo/orm/decorators.py:44-53`). The three occurrences in this module are
+fine and were left alone.
+
+### What this does NOT do, and why
+
+It does not make the cheque path testable. `sales_cheques` cannot install until
+`arkzayed_18_gt_cheque_management` is migrated, and that module is **out of scope**: the
+2026-11-15 broad authorisation names the in-scope set as the `isky_18_realestate_*` modules plus
+`arkzayed_18_contact_customization`, marks the cheque module "(out of scope)" explicitly in its
+own B3 entry, and in any case expired by its own terms once `sales_crm` installed on v20.
+
+**Migrating it needs a fresh, dated owner exception.** Until then these fixes are unverified by
+execution - they are faithful applications of maps already proven in three other modules, which is
+the best that can be claimed without an install.
+
+## 2026-11-18 — #87: a pre-upgrade auditor, so the client impact is measured rather than guessed
+
+#87 is the v18 bug #84's migration fixes: `get_param` returned the stored **string**, so `'False'`
+was truthy, and four readers testing `if value:` meant three features could not be switched off.
+After the upgrade they obey their stored value. The open question was never whether the fix is
+right - it is forced, there is no `get_param` in v20 - but **which clients are affected and in
+which direction**, and that cannot be answered from this repository.
+
+**`claude/scripts/audit_87_boolean_settings.py`** answers it per database. Read-only: it opens
+`ir_config_parameter`, compares what v18 actually did against what v20 will do for the four keys,
+and prints only the settings that change, with the stored value, both behaviours, what the setting
+controls and which reader was wrong. Exit 1 when any database changes, so it can gate an upgrade
+script. Credentials come from `$GRE_CONF` exactly as `run_gate.sh` does - no password in the file
+(rule 3).
+
+The direction worth stating plainly: a client who left a box **unticked** was still getting the
+feature, and will now lose it. That is the awkward case - not the client who ticked it.
+
+**Verified before being committed, five paths**, because shipping an unverified auditor in the
+same session that complained about unverified code would be absurd:
+
+| Path | Result |
+|---|---|
+| truthiness table over 12 stored spellings (`None`, `''`, False/false/0/off/no, True/true/1/on, junk) | only the five false-words change; everything else identical |
+| keys unset | "no behaviour change", exit 0 |
+| bug condition injected into our own throwaway gate database (3 false-words + 1 `'True'`) | flagged exactly the 3; `'True'` correctly **not** flagged; exit 1. Rows deleted afterwards |
+| non-Odoo database, nonexistent database | both skipped with a reason, no traceback |
+| `--all-matching`, no args, `--help` | discovery works; usage path fixed after the first version printed a garbage line from a fragile `__doc__` slice |
+
+Deliberately NOT run against client databases. The script exists so the owner can do that - those
+are client-owned Odoo 18 systems and reading them is their call, not mine, even for four config
+rows.
