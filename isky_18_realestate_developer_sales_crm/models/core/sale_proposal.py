@@ -191,9 +191,12 @@ class SaleProposal(models.Model):
     )
     post_contract_price = fields.Float('Down Payment 2', compute="_compute_post_contract_price", store=True)
     post_contract_date = fields.Date('Down Payment 2 Date')
-    expected_delivery_date = fields.Date('Expected Delivery Date',compute="_compute_expected_delivery_date")
+    # v20/B10: store=True so these computed dates are searchable — v20 rejects search-view
+    # <filter date="..."> on unsearchable (non-stored) fields (handover_report_views.xml). Both
+    # computes already carry correct @api.depends, so storing is safe.
+    expected_delivery_date = fields.Date('Expected Delivery Date', compute="_compute_expected_delivery_date", store=True)
     allowance_period = fields.Integer('Allowance Period (Years)')
-    expected_after_allowance = fields.Date('Expected After Allowance', compute="_compute_expected_after_allowance")
+    expected_after_allowance = fields.Date('Expected After Allowance', compute="_compute_expected_after_allowance", store=True)
     extra_period = fields.Integer('Extra Period (Years)')
     extra_period_date = fields.Date('Extra Period Date', compute="_compute_extra_period_date")
     contract_amount = fields.Float(compute='compute_contract_amount')
