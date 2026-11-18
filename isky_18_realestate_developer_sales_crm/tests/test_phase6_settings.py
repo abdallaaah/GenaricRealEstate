@@ -57,13 +57,26 @@ class TestPhase6Settings(TransactionCase):
         return tabs[0]
 
     def _declared_isky_settings(self):
-        """Every res.config.settings field an installed isky module declares."""
+        """Every res.config.settings field an installed isky module declares.
+
+        `ir.model.fields.modules` names every module that TOUCHES the model, not only the one that
+        declared the field, so on v20 the ORM's own fields come back attributed to our modules too
+        (`display_name` and `id` each list 49 modules here, four of them isky). Those are not
+        settings and have no section, so they are excluded by the framework's own constant.
+        `display_name` needs naming separately: it is a regular computed field on BaseModel and so
+        is not in MAGIC_COLUMNS.
+        """
+        from odoo.orm.models import MAGIC_COLUMNS
+        orm_provided = set(MAGIC_COLUMNS) | {'display_name'}
         rows = self.env['ir.model.fields'].search([('model', '=', 'res.config.settings')])
         names = set()
         for row in rows:
+            if row.name in orm_provided:
+                continue
             modules = [m.strip() for m in (row.modules or '').split(',')]
             if any(m.startswith(ISKY_PREFIX) for m in modules):
                 names.add(row.name)
+        # Still guards the exclusion from going too far.
         self.assertTrue(names, "the isky modules must declare some settings")
         return names
 

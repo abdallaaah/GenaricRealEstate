@@ -112,7 +112,14 @@ class TestStep5InstallmentsAndSplit(TransactionCase):
         """One model, one engine, both sides: the same customer.ownership rows are reachable
         from a reservation and from the contract it becomes."""
         CO = self.env['customer.ownership']
-        self.assertIn('realestate.split.line.mixin', CO._inherit if isinstance(CO._inherit, list) else [CO._inherit])
+        # v20 made `_inherit` a metaclass property that deliberately raises on a registry class
+        # (odoo/orm/models.py:316-318: "Please use issubclass instead"), so this asks the registry
+        # about the real MRO instead of reading a declaration string - which also keeps holding if
+        # the mixin ever arrives through another parent.
+        self.assertTrue(
+            issubclass(self.env.registry['customer.ownership'],
+                       self.env.registry['realestate.split.line.mixin']),
+            "customer.ownership must inherit realestate.split.line.mixin")
         for model in ('real.estate.sale.reservation', 'sale.proposal'):
             self.assertTrue(
                 hasattr(self.env[model], 'action_copy_customer_ownership_ids'),

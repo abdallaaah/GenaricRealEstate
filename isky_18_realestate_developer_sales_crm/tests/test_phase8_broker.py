@@ -138,14 +138,26 @@ class TestPhase8Broker(TransactionCase):
         self.assertFalse(company._is_broker())
 
     def test_company_type_is_not_named_company_type(self):
-        """D2: `res.partner` already has a `company_type` (person / company). Two fields of that
-        name on two models this closely related is a trap, so ours carries the prefix."""
+        """D2: our company type carries the `realestate_` prefix rather than being called
+        `company_type`.
+
+        The clash that drove the decision is now HISTORICAL: on v18 `res.partner` carried a
+        `company_type` (person / company), and two fields of that name on two models this closely
+        related is a trap. v20 removed `res.partner.company_type` outright - it is absent from
+        odoo/addons/base entirely - so there is no longer a field to point at and compare
+        selections with.
+
+        The prefix stays anyway, and this test now pins the part that still bites: our field
+        exists under its prefixed name, and NEITHER model carries a bare `company_type` that
+        would bring the clash back. Do not "simplify" the prefix away on the grounds that
+        nothing collides today.
+        """
         self.assertIn('realestate_company_type', self.env['res.company']._fields)
-        partner_field = self.env['res.partner']._fields.get('company_type')
-        self.assertTrue(partner_field, "res.partner.company_type is the field we avoided clashing with")
-        self.assertNotEqual(
-            self.env['res.company']._fields['realestate_company_type'].selection,
-            partner_field.selection)
+        for model in ('res.company', 'res.partner'):
+            self.assertNotIn(
+                'company_type', self.env[model]._fields,
+                "%s carries a bare 'company_type' again - the prefix exists to avoid exactly "
+                "this collision" % model)
 
     def test_company_type_sits_in_company_setup(self):
         """It is the first setting that section has ever held."""
