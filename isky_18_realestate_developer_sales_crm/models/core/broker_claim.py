@@ -276,20 +276,21 @@ class BrokerClaim(models.Model):
         self.ensure_one()
         return dict(self._fields['claim_type'].selection).get(self.claim_type, _('Broker'))
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', _('New')) == _('New'):
-            vals['name'] = self.env['ir.sequence'].next_by_code('broker.claim') or _('New')
-        return super().create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('broker.claim') or _('New')
+        return super().create(vals_list)
 
     def action_confirm(self):
         """Confirm the broker claim and create journal entry"""
         for record in self:
             # Get configuration using ICP (ir.config_parameter)
             ICP = self.env['ir.config_parameter'].sudo()
-            debit_account_id = int(ICP.get_param('realestate.commission_debit_account_id', 0))
-            credit_account_id = int(ICP.get_param('realestate.commission_credit_account_id', 0))
-            journal_id = int(ICP.get_param('realestate.commission_journal_id', 0))
+            debit_account_id = ICP.get_int('realestate.commission_debit_account_id')
+            credit_account_id = ICP.get_int('realestate.commission_credit_account_id')
+            journal_id = ICP.get_int('realestate.commission_journal_id')
 
             withholding_account = self.env['account.account'].search([('for_withholding_tax', '=', True)], limit=1)
             withholding_account_id = withholding_account.id if withholding_account else False

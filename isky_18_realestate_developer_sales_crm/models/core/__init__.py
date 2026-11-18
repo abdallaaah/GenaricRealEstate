@@ -5,6 +5,14 @@ from . import approval_gate_mixin
 from . import commission_hooks_mixin
 from . import installments_gate_mixin
 from . import split_line_mixin
+# v20/B8: broker cluster moved here from isky_18_realestate_developer_commission (L3). sale.proposal
+# (this module) carries broker_contract_id and 29 broker.contract refs, and L2 is set up before L3,
+# so the models must live here. broker_team before broker_contract (the latter references it).
+from . import broker_team
+from . import broker_contract
+# v20/B9: broker_claim (broker.claim) moved here from commission (L3) — sale.proposal references it
+# and L2 is set up before L3. It is self-contained (only core + L2 comodels). commission keeps its view/menu.
+from . import broker_claim
 from . import real_estate_unit_contract_ext
 from . import account_move_crm_ext
 from . import res_currency
@@ -42,7 +50,10 @@ from . import persons_commission
 from . import crm_lead
 from . import crm_stage
 from . import lead_stage
-from . import crm_lead2opportunity_partner_inherit
+# v20 (B5): disabled — extends crm.lead2opportunity.partner, the single-lead convert wizard
+# that Odoo 20 removed (single-lead convert is now crm.lead.convert_opportunity; mass wizard
+# is standalone with a new API). Re-enable after reimplementing on the v20 convert flow.
+# from . import crm_lead2opportunity_partner_inherit
 from . import hr_employee_crm_ext
 from . import mail_activity
 from . import mail_message

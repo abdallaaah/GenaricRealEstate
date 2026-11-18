@@ -10,3 +10,7 @@ from . import discount_approval
 from . import res_config_settings
 from . import res_config_settings_crm
 from . import revenue_split
+# v20/B6: job.level moved here from isky_18_realestate_developer_commission (L3). The model's
+# field (res.users.job_level_id) and all its consumers live in this module (L2); commission
+# depends on this module and extends/uses job.level.
+from . import job_level
