@@ -5,7 +5,12 @@ from odoo.http import request
 from odoo.exceptions import ValidationError, AccessError, UserError
 from odoo.addons.web.controllers import json
 from odoo.addons.website_crm_partner_assign.controllers.main import WebsiteAccount
-from odoo.osv.expression import OR, AND
+# v20 (B4): odoo.osv.expression removed; OR/AND now live on odoo.fields.Domain.
+# Alias to keep existing OR([...]) / AND([...]) call sites working (Domain.OR/AND
+# normalise old-style list domains and return a Domain, accepted anywhere a domain is).
+from odoo.fields import Domain
+OR = Domain.OR
+AND = Domain.AND
 from odoo.tools import groupby as groupbyelem
 from odoo.tools.translate import _
 from operator import itemgetter

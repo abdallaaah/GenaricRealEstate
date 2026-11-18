@@ -4,4 +4,5 @@ class ResUsers(models.Model):
 
     _inherit = 'res.users'
 
-    job_level_id = fields.Many2one('job.level')
+    # v20/B6: job_level_id was duplicated here and in res_user.py. Deduped — the single
+    # canonical definition now lives in res_user.py alongside the other user fields.

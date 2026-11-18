@@ -72,10 +72,10 @@ class VendorCommitment(models.Model):
             "isky_18_realestate_developer_construction.group_vendor_commitment_user",
             raise_if_not_found=False
         )
-        if not group or not group.users:
+        if not group or not group.user_ids:
             return
 
-        partners = group.users.mapped("partner_id")
+        partners = group.user_ids.mapped("partner_id")
 
         for rec in records:
             days_left = (rec.end_date - today).days

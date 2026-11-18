@@ -11,14 +11,14 @@ class ResConfigSettings(models.TransientModel):
         'account.account',
         string='Overseas Installment Account',
         config_parameter='realestate.overseas_installment_account',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Credit account for overseas installment payments"
     )
     overseas_maintenance_account = fields.Many2one(
         'account.account',
         string='Overseas Maintenance Account',
         config_parameter='realestate.overseas_maintenance_account',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Credit account for overseas maintenance payments"
     )
 
@@ -32,14 +32,14 @@ class ResConfigSettings(models.TransientModel):
         'account.account',
         string='Maintenance Account',
         config_parameter='realestate.maintenance_account_id',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account used for maintenance revenue when delivering contracts"
     )
     deferred_revenue_overseas_account = fields.Many2one(
         'account.account',
         string='Deferred Revenue for Overseas',
         config_parameter='realestate.deferred_revenue_overseas_account',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account used for deferred revenue on overseas contracts when signed by client"
     )
 
@@ -47,14 +47,14 @@ class ResConfigSettings(models.TransientModel):
         'account.account',
         string='Penalty Debit Account',
         config_parameter='realestate.penalty_debit_account_id',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account to debit when creating penalty entries (e.g., Accounts Receivable)"
     )
     penalty_credit_account_id = fields.Many2one(
         'account.account',
         string='Penalty Credit Account',
         config_parameter='realestate.penalty_credit_account_id',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account to credit when creating penalty entries (e.g., Penalty Income)"
     )
     penalty_journal_id = fields.Many2one(
@@ -70,7 +70,7 @@ class ResConfigSettings(models.TransientModel):
         'account.account',
         string='Cancellation Penalty Account',
         config_parameter='realestate.cancellation_penalty_account_id',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account for cancellation penalty (used as destination account in refund payment)"
     )
 
@@ -79,14 +79,14 @@ class ResConfigSettings(models.TransientModel):
         'account.account',
         string='Cancellation Refund Debit Account',
         config_parameter='realestate.cancellation_refund_debit_account_id',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account to debit when creating penalty entries (e.g., Accounts Receivable)"
     )
     cancellation_refund_credit_account_id = fields.Many2one(
         'account.account',
         string='Cancellation Refund Credit Account',
         config_parameter='realestate.cancellation_refund_credit_account_id',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account to credit when creating penalty entries (e.g., Penalty Income)"
     )
     cancellation_refund_journal_id = fields.Many2one(

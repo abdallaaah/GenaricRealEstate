@@ -20,11 +20,15 @@ class LoanLine(models.Model):
     paid = fields.Boolean("Paid")
     company_id = fields.Many2one("res.company", string="Company", default=lambda self: self.env.company)
 
-    reservation_id = fields.Many2one("real.estate.lease.reservation", "", ondelete="cascade", readonly=True)
-    installment_contract_id = fields.Many2one("real.estate.lease.contract", "", ondelete="cascade", readonly=True)
-    maintenance_contract_id = fields.Many2one("real.estate.lease.contract", "", ondelete="cascade", readonly=True)
-    parking_fees_contract_id = fields.Many2one("real.estate.lease.contract", "", ondelete="cascade", readonly=True)
-    installments_parking_contract_id = fields.Many2one("sale.contract", "", ondelete="cascade", readonly=True)
+    # v20/B7: removed 4 dead fields that referenced lease models defined only in the excluded
+    # monolith (arkzayed_18_realestate_development): reservation_id -> real.estate.lease.reservation,
+    # installment_contract_id / maintenance_contract_id / parking_fees_contract_id ->
+    # real.estate.lease.contract. All four were unused in the generic build (no code, no view
+    # reference) and broke field setup because their comodels are absent. The lease side is out of
+    # scope ("without the monolith"); re-add if lease is ever brought into the generic product.
+    # v20/B7: installments_parking_contract_id (-> "sale.contract") also removed — sale.contract
+    # does not exist in the generic build (contracts were consolidated into sale.proposal) and the
+    # field was unused. Its sale.proposal counterpart below is kept.
     installments_parking_sale_proposal_id = fields.Many2one("sale.proposal", "", ondelete="cascade", readonly=True)
 
     partner_id = fields.Many2one('res.partner', string="Partner")

@@ -60,7 +60,7 @@ class ResConfigSettings(models.TransientModel):
                       'confirm_reservation_group_ids', 'show_discount_group_ids',
                       'edit_discount_group_ids', 'manual_paid_group_ids'):
             for group in self[field]:
-                if not group.users:
+                if not group.user_ids:
                     empty.append(group.display_name)
         if empty:
             return {'warning': {
@@ -94,7 +94,7 @@ class ResConfigSettings(models.TransientModel):
         'account.account',
         string='Collection Debit Account (Expense)',
         config_parameter='realestate.collection_debit_account_id',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Debit account for collection expense entries"
     )
     # Phase 7 (D2): the two client business lines and their percentages were four settings

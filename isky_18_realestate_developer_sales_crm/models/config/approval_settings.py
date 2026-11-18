@@ -228,7 +228,7 @@ class ResCompany(models.Model):
         for company in self:
             for stage, spec in APPROVAL_STAGES.items():
                 for group in company[spec['field']]:
-                    if not group.users:
+                    if not group.user_ids:
                         messages.append(_(
                             "Approver group '%(group)s' for stage '%(stage)s' has no members.",
                             group=group.display_name, stage=spec['label']))

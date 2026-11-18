@@ -7,35 +7,35 @@ class ResConfigSettings(models.TransientModel):
     contact_default_account_receivable_id = fields.Many2one(
         comodel_name='account.account',
         string="Account Receivable",
-        domain="[('account_type', '=', 'asset_receivable'), ('deprecated', '=', False)]",
+        domain="[('account_type', '=', 'asset_receivable'), ('active', '=', True)]",
         help="Default receivable account applied to new contacts when no value is set.",
     )
 
     contact_default_account_payable_id = fields.Many2one(
         comodel_name='account.account',
         string="Account Payable",
-        domain="[('account_type', '=', 'liability_payable'), ('deprecated', '=', False)]",
+        domain="[('account_type', '=', 'liability_payable'), ('active', '=', True)]",
         help="Default payable account applied to new contacts when no value is set.",
     )
 
     contact_default_account_down_payment_receivable_id = fields.Many2one(
         comodel_name='account.account',
         string="Account Down Payment Receivable",
-        domain="[('deprecated', '=', False), ('reconcile','=',True)]",
+        domain="[('active', '=', True), ('reconcile','=',True)]",
         help="Default down-payment receivable account applied to new contacts.",
     )
 
     contact_default_account_down_payment_payable_id = fields.Many2one(
         comodel_name='account.account',
         string="Account Down Payment Payable",
-        domain="[('deprecated', '=', False), ('reconcile','=',True)]",
+        domain="[('active', '=', True), ('reconcile','=',True)]",
         help="Default down-payment payable account applied to new contacts.",
     )
 
     contact_default_property_notes_receivable_id = fields.Many2one(
         comodel_name='account.account',
         string="Notes Receivable Account",
-        domain="[('deprecated', '=', False)]",
+        domain="[('active', '=', True)]",
         help="Default notes receivable account applied to new contacts.",
     )
 

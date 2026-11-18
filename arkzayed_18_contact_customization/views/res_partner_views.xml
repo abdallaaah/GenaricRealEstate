@@ -15,7 +15,7 @@
                     <field name="whats_up_phone"/>
                 </xpath>
                 <xpath expr="//page[@name='internal_notes']" position="after">
-                    <page name="customer_document" string="Customer Document" invisible="company_type != 'person'">
+                    <page name="customer_document" string="Customer Document" invisible="is_company">
                         <group>
                             <group>
                                 <field name="national_id"/>
@@ -31,7 +31,7 @@
                     </page>
                 </xpath>
                 <xpath expr="//page[@name='internal_notes']" position="after">
-                    <page name="company_document" string="Company Document" invisible="company_type != 'company'">
+                    <page name="company_document" string="Company Document" invisible="not is_company">
                         <group>
                             <group>
                                 <field name="cr"/>
@@ -80,19 +80,14 @@
                         </group>
                     </page>
                 </xpath>
-                <xpath expr="//field[@name='child_ids']/form/sheet/group/group/field[@name='name']"
+                <!-- v20: name field moved to sheet/div/group/h3; hide standard Name for representatives -->
+                <xpath expr="//field[@name='child_ids']/form/sheet/div/group/h3/field[@name='name']"
                        position="attributes">
                     <attribute name="invisible">type == 'representative'</attribute>
                 </xpath>
-                <xpath expr="//field[@name='child_ids']/form/sheet/group/group/field[@name='title']"
-                       position="attributes">
-                    <attribute name="invisible">type == 'invoice' or type == 'delivery' or type == 'other'</attribute>
-                </xpath>
-                <xpath expr="//field[@name='child_ids']/form/sheet/group/group/field[@name='function']"
-                       position="attributes">
-                    <attribute name="invisible">type == 'invoice' or type == 'delivery' or type == 'other'</attribute>
-                </xpath>
-                <xpath expr="//field[@name='child_ids']/form/sheet/group/group/field[@name='name']" position="after">
+                <!-- v20: 'title' xpath dropped (field removed from the contact sub-form) -->
+                <!-- v20: 'function' xpath dropped (base already restricts function to type == 'contact') -->
+                <xpath expr="//field[@name='child_ids']/form/sheet/div/group/h3" position="after">
                     <field name="name" string="Representative Name" invisible="type != 'representative'"/>
                     <field name="representative_id" invisible="type != 'representative'"/>
                     <field name="representative_expiry_date" invisible="type != 'representative'"/>

@@ -13,10 +13,11 @@ class AccountAccount(models.Model):
         ('account_receivables', 'Account Receivables'),
     ])
 
-    _sql_constraints = [
-        ('unique_change_ownership_type', 'UNIQUE(change_ownership_type) WHERE change_ownership_type IS NOT NULL',
-         'Each change ownership type can only be selected once across all accounts.')
-    ]
+    # v20: _sql_constraints removed -> models.Constraint class attribute.
+    _unique_change_ownership_type = models.Constraint(
+        'UNIQUE(change_ownership_type) WHERE change_ownership_type IS NOT NULL',
+        'Each change ownership type can only be selected once across all accounts.',
+    )
 
     @api.constrains('change_ownership_type')
     def _check_unique_change_ownership_type(self):
