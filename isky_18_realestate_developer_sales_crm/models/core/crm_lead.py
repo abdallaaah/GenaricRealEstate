@@ -434,7 +434,7 @@ class CrmLead(models.Model):
     @api.depends('unit_hold_start_date')
     def _compute_unit_hold_expiry(self):
         # Fetch the current duration from settings
-        duration = int(self.env['ir.config_parameter'].sudo().get_param('realestate.unit_hold_duration', default=24))
+        duration = self.env['ir.config_parameter'].sudo().get_int('realestate.unit_hold_duration', default=24)
         for lead in self:
             if lead.unit_hold_start_date:
                 lead.unit_hold_expiry_date = lead.unit_hold_start_date + timedelta(hours=duration)
@@ -2331,7 +2331,9 @@ class CrmLead(models.Model):
     def action_hold_unit(self):
         self.ensure_one()
 
-        is_enabled = self.env['ir.config_parameter'].sudo().get_param('realestate.enable_unit_hold')
+        # get_bool: on v18 the stored 'False' read as truthy, so the Unit Hold feature could not
+        # actually be disabled from the CRM settings (#87).
+        is_enabled = self.env['ir.config_parameter'].sudo().get_bool('realestate.enable_unit_hold')
         if not is_enabled:
             raise UserError(_("The Unit Hold feature is currently disabled in the CRM settings."))
 
@@ -2353,11 +2355,11 @@ class CrmLead(models.Model):
     @api.model
     def _cron_release_held_units(self):
         # 1. Safety check: ensure the feature is enabled in settings
-        is_enabled = self.env['ir.config_parameter'].sudo().get_param('realestate.enable_unit_hold')
+        is_enabled = self.env['ir.config_parameter'].sudo().get_bool('realestate.enable_unit_hold')
         if not is_enabled:
             return
 
-        duration_hours = int(self.env['ir.config_parameter'].sudo().get_param('realestate.unit_hold_duration', default=24))
+        duration_hours = self.env['ir.config_parameter'].sudo().get_int('realestate.unit_hold_duration', default=24)
 
         # Calculate the cutoff date (Current Time - Duration)
         # Any hold that started BEFORE this cutoff date has exceeded the allowed time.

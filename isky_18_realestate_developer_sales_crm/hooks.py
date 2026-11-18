@@ -150,8 +150,9 @@ def migrate_revenue_split_rows(env):
             continue
         sequence = 10
         for account_key, percentage_key, flag_column in OLD_SPLIT_PARAMS:
-            account_id = ICP.get_param(account_key)
-            percentage = ICP.get_param(percentage_key)
+            # str: these are the OLD pre-Phase-7 keys, read as stored and cast below.
+            account_id = ICP.get_str(account_key)
+            percentage = ICP.get_str(percentage_key)
             try:
                 percentage = float(percentage or 0.0)
             except (TypeError, ValueError):

@@ -89,10 +89,11 @@ def rename_config_parameters(env):
     ICP = env['ir.config_parameter'].sudo()
     moved, skipped = [], []
     for new_key in sorted(set(KEY_MAP.values())):
-        # `get_param` answers False, not None, for a key that is not set - so an `is not None`
-        # guard here would skip every key and migrate nothing. Caught by
+        # An unset key reads as '' from v20's `get_str` (it was False from v18's `get_param`),
+        # so an `is not None` guard here would skip every key and migrate nothing. The tuple
+        # below covers both spellings. Caught by
         # test_the_rename_carries_a_value_and_is_idempotent.
-        if ICP.get_param(new_key) not in (False, None, ''):
+        if ICP.get_str(new_key) not in (False, None, ''):
             skipped.append(new_key)
             continue
         sources = [old for old, new in KEY_MAP.items() if new == new_key]
@@ -100,9 +101,11 @@ def rename_config_parameters(env):
         if preferred in sources:
             sources = [preferred] + [s for s in sources if s != preferred]
         for old_key in sources:
-            value = ICP.get_param(old_key)
+            # str on both sides: these keys hold ids, percentages, flags and free text, so the
+            # only type this transfer can be is the one the rows actually store.
+            value = ICP.get_str(old_key)
             if value not in (False, None, ''):
-                ICP.set_param(new_key, value)
+                ICP.set_str(new_key, value)
                 moved.append('%s -> %s' % (old_key, new_key))
                 break
     if moved:

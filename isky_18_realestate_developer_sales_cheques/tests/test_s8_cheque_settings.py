@@ -26,7 +26,7 @@ class TestS8ChequeSettings(TransactionCase):
         self.assertTrue(self.journal, "a bank/cash journal is required")
         self.assertTrue(self.account, "an account is required")
         # the creating actions read this legacy parameter for the journal (backlog #33)
-        self.env['ir.config_parameter'].sudo().set_param(
+        self.env['ir.config_parameter'].sudo().set_str(
             'arkzayed_18_gt_cheque_management.journal_id', str(self.journal.id))
 
     def _cheque_vals(self, **extra):

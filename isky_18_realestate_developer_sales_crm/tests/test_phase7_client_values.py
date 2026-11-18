@@ -24,8 +24,10 @@ class TestPhase7RevenueSplit(TransactionCase):
             'name': 'P7 Line B', 'code': 'P7CRB', 'account_type': 'liability_current'})
         self.journal = self.env['account.journal'].create({
             'name': 'P7 Collection', 'code': 'P7J', 'type': 'general'})
-        self.ICP.set_param('realestate.collection_debit_account_id', str(self.debit_account.id))
-        self.ICP.set_param('realestate.collection_journal_id', str(self.journal.id))
+        # set_str with the id as a string: that is how the settings page stores a Many2one
+        # config parameter, and what the readers' get_int then parses back.
+        self.ICP.set_str('realestate.collection_debit_account_id', str(self.debit_account.id))
+        self.ICP.set_str('realestate.collection_journal_id', str(self.journal.id))
 
         Line = self.env['realestate.revenue.split.line']
         Line.search([('company_id', '=', self.company.id)]).unlink()
@@ -72,7 +74,7 @@ class TestPhase7RevenueSplit(TransactionCase):
         self.assertIn('REF-1', vals['name'])
 
     def test_missing_configuration_is_reported_by_name(self):
-        self.ICP.set_param('realestate.collection_journal_id', '')
+        self.ICP.set_str('realestate.collection_journal_id', '')
         _debit, _journal, missing = self._engine()._revenue_split_posting_config()
         self.assertTrue(any('Journal' in item for item in missing))
 
@@ -174,16 +176,16 @@ class TestPhase7ConfigKeys(TransactionCase):
         self.assertEqual(new_key, 'realestate.penalty_journal_id')
 
         ICP.search([('key', '=', new_key)]).unlink()
-        ICP.set_param(old_key, '4242')
+        ICP.set_str(old_key, '4242')
 
         moved = rename_config_parameters(self.env)
         self.assertIn('%s -> %s' % (old_key, new_key), moved)
-        self.assertEqual(ICP.get_param(new_key), '4242')
+        self.assertEqual(ICP.get_str(new_key), '4242')
 
         # running again changes nothing, and never overwrites a value already on the new key
-        ICP.set_param(new_key, '99')
+        ICP.set_str(new_key, '99')
         self.assertFalse([m for m in rename_config_parameters(self.env) if new_key in m])
-        self.assertEqual(ICP.get_param(new_key), '99')
+        self.assertEqual(ICP.get_str(new_key), '99')
 
     def test_the_residential_key_mismatch_is_resolved(self):
         """Backlog #68: the setting wrote `…development.residential_default_years` while both

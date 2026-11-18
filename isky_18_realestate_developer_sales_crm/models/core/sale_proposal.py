@@ -53,7 +53,8 @@ class SaleProposal(models.Model):
     _description = 'Sale Proposal'
 
     def _default_income_account(self):
-        return self.env["ir.config_parameter"].sudo().get_param("realestate.income_account")
+        # `False`, not get_int's 0, so an unset key gives a Many2one default of no value.
+        return self.env["ir.config_parameter"].sudo().get_int("realestate.income_account", False)
 
     name = fields.Char(string='Contract Reference', required=True, copy=False, readonly=True, index=True,
                        default='New')
@@ -1238,9 +1239,9 @@ class SaleProposal(models.Model):
                 if rec.unit_has_discount:
                     rec.year_no = rec.unit_id.effective_installment_years
                 elif rec.unit_id.unit_type == 'residential':
-                    rec.year_no = int(ICP.get_param('realestate.residential_default_years', 8) )
+                    rec.year_no = ICP.get_int('realestate.residential_default_years', 8)
                 elif rec.unit_id.unit_type in ['retail', 'office', 'medical']:
-                    rec.year_no = int(ICP.get_param('realestate.non_residential_default_years', 7))
+                    rec.year_no = ICP.get_int('realestate.non_residential_default_years', 7)
 
     @api.depends('unit_id', 'unit_id.total_price_unit')
     def _compute_unit_price(self):
@@ -1474,14 +1475,14 @@ class SaleProposal(models.Model):
 
         # Get configuration parameters
         ICP = self.env['ir.config_parameter'].sudo()
-        maintenance_account_id = ICP.get_param(
+        maintenance_account_id = ICP.get_int(
             "realestate.maintenance_account_id")
 
         # Get deferred revenue account based on contract type
         if self.contract_type == 'overseas':
-            deferred_revenue_account_id = ICP.get_param(
+            deferred_revenue_account_id = ICP.get_int(
                 'realestate.deferred_revenue_overseas_account')
-            deferred_revenue_account = self.env['account.account'].browse(int(deferred_revenue_account_id)) if deferred_revenue_account_id else None
+            deferred_revenue_account = self.env['account.account'].browse(deferred_revenue_account_id) if deferred_revenue_account_id else None
         else:
             deferred_revenue_account = self.company_id.deferred_revenue_account_id
 
@@ -1543,7 +1544,7 @@ class SaleProposal(models.Model):
         if self.maintenance_price > 0:
             line_ids.append((0, 0, {
                 'name': _('Maintenance Revenue - %s') % self.name,
-                'account_id': int(maintenance_account_id),
+                'account_id': maintenance_account_id,
                 'partner_id': self.customer_id.id,
                 'debit': 0.0,
                 'credit': self.maintenance_price,
@@ -3090,13 +3091,12 @@ class SaleProposal(models.Model):
             return
 
         ICP = self.env['ir.config_parameter'].sudo()
-        base_rate = float(ICP.get_param(
-            'realestate.non_sales_commission_percentage', 0.0) or 0.0)
+        base_rate = ICP.get_float('realestate.non_sales_commission_percentage')
         if base_rate <= 0:
             return
 
-        required_collection = float(ICP.get_param(
-            'realestate.non_sales_commission_collection_percentage', 0.0) or 0.0)
+        required_collection = ICP.get_float(
+            'realestate.non_sales_commission_collection_percentage')
         current_collection = self._get_installment_collection_percentage()
         if current_collection < required_collection:
             return

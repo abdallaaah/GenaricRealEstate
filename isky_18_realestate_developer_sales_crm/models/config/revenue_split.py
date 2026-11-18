@@ -23,7 +23,7 @@ class RevenueSplitLine(models.Model):
         default=lambda self: self.env.company)
     account_id = fields.Many2one(
         'account.account', string='Credit Account', required=True,
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Account credited with this business line's share.")
     analytic_account_id = fields.Many2one(
         'account.analytic.account', string='Analytic Account',
@@ -93,8 +93,8 @@ class RevenueSplitMixin(models.AbstractModel):
         of a collection entry that are not per-business-line.
         """
         ICP = self.env['ir.config_parameter'].sudo()
-        debit_account_id = ICP.get_param('realestate.collection_debit_account_id')
-        journal_id = ICP.get_param('realestate.collection_journal_id')
+        debit_account_id = ICP.get_int('realestate.collection_debit_account_id')
+        journal_id = ICP.get_int('realestate.collection_journal_id')
         missing = []
         if not debit_account_id:
             missing.append(_("Collection Debit Account"))
@@ -102,8 +102,10 @@ class RevenueSplitMixin(models.AbstractModel):
             missing.append(_("Collection Journal"))
         if not self._revenue_split_lines():
             missing.append(_("at least one Revenue Split Line"))
-        return (int(debit_account_id) if debit_account_id else False,
-                int(journal_id) if journal_id else False,
+        # `or False` keeps this returning False, not 0, for an unset key - get_int answers 0
+        # where get_param answered the string. Callers see exactly what they saw before.
+        return (debit_account_id or False,
+                journal_id or False,
                 missing)
 
     # ---------------------------------------------------------------- amounts and lines

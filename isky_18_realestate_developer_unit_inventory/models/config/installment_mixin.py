@@ -12,10 +12,8 @@ class InstallmentMixin(models.AbstractModel):
     def _get_installment_rounding_params(self):
         ICP = self.env['ir.config_parameter'].sudo()
         return {
-            'apply_cents': ICP.get_param(
-                'realestate.apply_cents_in_last_line', 'False') == 'True',
-            'apply_tens': ICP.get_param(
-                'realestate.apply_to_nearer_ten', 'False') == 'True',
+            'apply_cents': ICP.get_bool('realestate.apply_cents_in_last_line'),
+            'apply_tens': ICP.get_bool('realestate.apply_to_nearer_ten'),
         }
 
     def _get_installment_price_tolerance(self):
@@ -24,7 +22,7 @@ class InstallmentMixin(models.AbstractModel):
         just per-line rounding), so generation is refused instead of silently
         dumping a large, unexplained amount onto one line."""
         ICP = self.env['ir.config_parameter'].sudo()
-        return float(ICP.get_param('realestate.installment_price_tolerance', '50.0') or 0.0)
+        return ICP.get_float('realestate.installment_price_tolerance', 50.0)
 
     def _force_lines_to_match_total(self, lines, target_total, amount_field='amount', label=''):
         """Adjust the last line (by date) so the lines sum to EXACTLY target_total,

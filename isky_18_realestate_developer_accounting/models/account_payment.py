@@ -14,7 +14,8 @@ class AccountPayment(models.Model):
     user_id = fields.Many2one('res.users', default=lambda self: self.env.user)
     is_credit_card = fields.Boolean(string="Credit Card")
     card_number = fields.Char()
-    credit_bank_id = fields.Many2one('res.bank', string='Bank')
+    # v20: res.bank model removed -> repointed to res.partner (same as the construction fix).
+    credit_bank_id = fields.Many2one('res.partner', string='Bank')
     amount_in_words = fields.Char(compute="_compute_amount_in_words")
 
     @api.depends('amount')
@@ -194,14 +195,13 @@ class AccountPayment(models.Model):
             ICP = self.env['ir.config_parameter'].sudo()
 
             if self.overseas_payment_type == 'installment':
-                overseas_account_id = ICP.get_param('realestate.overseas_installment_account')
+                overseas_account_id = ICP.get_int('realestate.overseas_installment_account')
             elif self.overseas_payment_type == 'maintenance':
-                overseas_account_id = ICP.get_param('realestate.overseas_maintenance_account')
+                overseas_account_id = ICP.get_int('realestate.overseas_maintenance_account')
             else:
                 overseas_account_id = None
 
             if overseas_account_id:
-                overseas_account_id = int(overseas_account_id)
 
                 # Replace the receivable account with overseas account
                 for line_vals in line_vals_list:
