@@ -565,12 +565,32 @@ survives, so even their subjects are unknown.
 
     The migration **fixes a v18 bug** as an unavoidable side effect - see #87.
 
-85. **OPEN — three one-off v20 runtime breakers from the same run**, each one test:
+85. **FIXED 2026-11-18 — three one-off v20 failures from the same run**, each one test:
     `AttributeError: 'customer.ownership' object has no attribute '_inherit'` (a model reading its
     own `_inherit`, which v20 no longer exposes that way);
     `TestPhase8Broker`'s `res.partner.company_type` assertion; and `TestPhase6Settings` failing on
     `['display_name', 'id']` where it expects every isky-declared setting field to be declared.
-    Each needs reading before it is classed - they are not obviously one cause.
+    Each needed reading before it could be classed - and all three turned out to be **test code
+    encoding v18 assumptions about the framework, not product defects**:
+
+    - `_inherit` is no longer readable on a model instance: v20 made it a metaclass property that
+      deliberately raises on a registry class (`odoo/orm/models.py:316-318`, "Please use issubclass
+      instead"). The test now asks the registry via `issubclass`, which checks the real MRO rather
+      than a declaration string.
+    - v20 **removed `res.partner.company_type` outright** - absent from `odoo/addons/base`
+      entirely. Phase 8's D2 chose the name `realestate_company_type` precisely to avoid clashing
+      with it, so the test could no longer pin the decision by pointing at the avoided field. It
+      now asserts the prefixed field exists and that neither `res.company` nor `res.partner`
+      carries a bare `company_type` that would bring the clash back.
+    - `ir.model.fields.modules` names every module that TOUCHES a model, so on v20 the ORM's own
+      `display_name` and `id` came back attributed to isky modules (49 modules each) and were
+      reported as settings with no section. Excluded via `odoo.orm.models.MAGIC_COLUMNS` plus
+      `display_name`, leaving 51 real settings.
+
+    **Both modes are now fully green**: 0 failed, 0 errors of 150, exit 0
+    (`claude/logs/b85_modeb.log`, `b85_modea.log`), with the menu sweep at 96 window actions and
+    zero failures (`b85_ui_sweep.log`) and Mode A's module states identical to the 2026-11-15
+    baseline. See the decisions log, "2026-11-18 - #85".
 
     **FIXED in the same session (2026-11-17), part of B13:** two `TestAcl122` tests read
     `security/ir.model.access.csv`, the v18 filename (v20 is `ir.access.csv`), and parsed

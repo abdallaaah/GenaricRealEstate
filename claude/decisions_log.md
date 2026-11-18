@@ -2035,3 +2035,49 @@ four Boolean settings start working as their labels say. **This is a user-visibl
 features that previously could not be turned off** - the owner should know before it ships, which
 is why it is here and not only in a commit message. Backlog **#87** records the v18 bug itself so
 the client-side impact is traceable.
+
+## 2026-11-18 — #85: the last three v20 failures, all three in test code
+
+Each was diagnosed against the live Mode A database rather than by reading source, and each turns
+out to be a test asserting something v20 changed - not a defect in the product.
+
+**1. `_inherit` is no longer readable on a model instance.** v20 made it a metaclass property
+that *deliberately* raises on a registry class
+(`odoo/orm/models.py:316-318`): "Registry Class shouldn't access attribute '_inherit'. Please use
+issubclass instead". The definition-time value survives as `_inherit__`.
+`test_step5_installments_split` read `CO._inherit` to prove `customer.ownership` carries
+`realestate.split.line.mixin`. **Decision: take v20's own advice and use `issubclass` on the
+registry classes.** Measured: `issubclass(registry['customer.ownership'],
+registry['realestate.split.line.mixin'])` is True. This is a *stronger* assertion than the old
+one - it checks the real MRO rather than a declaration string, so it still holds if the mixin
+arrives through another parent.
+
+**2. v20 removed `res.partner.company_type` outright.** Not renamed - absent from
+`odoo/addons/base` entirely, and absent from `res.partner._fields` in a Mode A database with
+contacts installed. `test_company_type_is_not_named_company_type` asserted that the field exists,
+because Phase 8's D2 decision chose the name `realestate_company_type` specifically to avoid
+clashing with it.
+
+The decision itself is unaffected and the field keeps its prefix - but the test can no longer pin
+it by pointing at the thing we avoided, because that thing is gone. **Decision: rewrite the test
+to pin what still matters** - that `res.company.realestate_company_type` exists under its
+prefixed name, and that no model in the pair carries a bare `company_type` that could resurrect
+the clash. The docstring records that the original clash is now historical, so nobody later reads
+the prefix as pointless and "simplifies" it away. The old assertion comparing our selection
+against the partner field's is dropped: there is no longer a selection to compare against.
+
+**3. `display_name` and `id` are now attributed to our modules.** `test_phase6_settings`
+collected "every `res.config.settings` field an isky module declares" from
+`ir.model.fields.modules`. On v20 the ORM's own fields carry a `modules` list naming **every**
+module that touches the model - 49 modules each here, four of them isky - so the heuristic swept
+in `display_name` and `id` and then reported them as settings with no section.
+
+**Decision: exclude the ORM-provided fields, using the framework's own constant** -
+`odoo.orm.models.MAGIC_COLUMNS` (`['id'] + LOG_ACCESS_COLUMNS`) plus `display_name`, which is a
+regular computed field on `BaseModel` and therefore not in that list. Measured: 53 fields
+attributed to isky modules, 2 of them ORM magic, leaving **51 real settings** - and the test's own
+guard that the set is non-empty still protects against the exclusion going too far.
+
+**None of the three required a product change.** The suite's remaining red was entirely tests
+encoding v18 assumptions about the framework. Worth stating because the opposite was true for
+#83, #84 and B13, where the tests were right and the product was broken.

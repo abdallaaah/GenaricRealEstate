@@ -1730,3 +1730,57 @@ Both modes are down to **exactly the same three tests, and all three are #85** �
 **#84 CLOSED. Nothing committed.** Remaining: **#85** (3 one-offs), **#86** (35 unverified
 non-sudo reads of gated models), **#87** (the v18 Boolean bug this fixed — client impact to check
 before the upgrade ships).
+
+---
+
+## #85 — the last three v20 failures: CLOSED. Both modes fully green (2026-11-18)
+
+All three were **test code encoding v18 assumptions about the framework**, not product defects -
+the opposite of #83, #84 and B13, where the tests were right and the product was broken. Each was
+settled against the live Mode A database rather than by reading source. See `decisions_log.md`,
+"2026-11-18 — #85".
+
+| Failure | Cause | Fix |
+|---|---|---|
+| `'customer.ownership' object has no attribute '_inherit'` | v20 made `_inherit` a metaclass property that deliberately raises on a registry class (`odoo/orm/models.py:316-318`) and names the replacement: "Please use issubclass instead" | `issubclass` on the two registry classes — a stronger assertion, since it checks the real MRO |
+| `res.partner.company_type is the field we avoided clashing with` | v20 **removed** `res.partner.company_type` outright; Phase 8's D2 picked the `realestate_` prefix to avoid exactly that field | the test now pins the prefixed field's existence and that **neither** model carries a bare `company_type` again; the docstring records that the clash is historical so nobody "simplifies" the prefix away |
+| `['display_name', 'id'] … have none` | `ir.model.fields.modules` lists every module that *touches* the model, so the ORM's own fields came back attributed to isky modules (49 each) | excluded via `odoo.orm.models.MAGIC_COLUMNS` + `display_name`; 51 real settings remain, and the non-empty guard still protects the exclusion |
+
+### Gates — the first fully green runs on Odoo 20
+
+| Gate | Log | Run ID | Exit | Result |
+|---|---|---|---|---|
+| Lints ×5 | — | — | **0** | all pass |
+| Mode B, full | `claude/logs/b85_modeb.log` | `20261118-155710-519284` | **0** | **0 failed, 0 error(s) of 150** |
+| Mode A, full | `claude/logs/b85_modea.log` | `20261118-163013-522856` | **0** | **0 failed, 0 error(s) of 150** |
+| Mode A, menu sweep as a User-group user | `claude/logs/b85_ui_sweep.log` | `20261118-163940-527023` | **0** | 146 menus, 96 actions, zero failures |
+
+Mode A's installed module states are identical to the 2026-11-15 baseline.
+
+### The arc
+
+| Stage | Mode B | Mode A |
+|---|---|---|
+| First v20 suite run | 68 failing of 122 | — |
+| After #83 + its four B13 consequences | 15 of 150 | 15 of 150 |
+| After #84 | 3 of 150 | 3 of 150 |
+| After #85 | **0 of 150** | **0 of 150** |
+
+### What green does and does not mean
+
+It covers the **four modules the gate installs and tags**: sales_crm (L2), unit_inventory (L0),
+commission (L3), construction (L4), plus L1 accounting and the sales_accounting bridge loading
+under Mode A. It does **not** cover:
+
+- **`sales_cheques` — zero tests have ever run on v20.** The module depends on
+  `arkzayed_18_gt_cheque_management`, which is `uninstalled` (version-compatible but never
+  installed and not v20-migrated), so it was absent from every gate. Five files in it were
+  changed by #83/#84, including a `create()` refactor that extracted a ~100-line helper, and
+  **none of that code has executed on v20**. `tests/test_s8_cheque_settings.py` never ran.
+  This is the largest remaining coverage gap and it sits on code this session touched.
+- #86's 35 unverified non-sudo reads of B13-gated models.
+- The seven modules v20 refuses as `installable=False` on an `18.0.x` version string:
+  `report_xlsx`, `simplify_access_management`, `advanced_web_domain_widget`, `ks_dashboard_ninja`,
+  `isky_base_modification`, `isky_employee_custodies`, `isky_hr_egypt_employee`.
+
+**#85 CLOSED.**
