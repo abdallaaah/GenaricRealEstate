@@ -41,6 +41,8 @@
         <record id="real_state_project_admin_group" model="res.groups">
             <field name="name">Admin</field>
             <field name="privilege_id" ref="privilege_real_state_project_assigned"/>
+            <!-- v20/B13: two-layer — Admin implies User, so admins inherit User-level read access. -->
+            <field name="implied_ids" eval="[(4, ref('real_state_project_user_group'))]"/>
         </record>
     </data>
 </odoo>

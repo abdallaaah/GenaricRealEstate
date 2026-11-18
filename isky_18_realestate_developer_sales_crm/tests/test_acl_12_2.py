@@ -1,4 +1,5 @@
 import ast
+import csv
 import os
 
 from odoo.exceptions import AccessError
@@ -148,34 +149,40 @@ class TestAcl122(TransactionCase):
                                     target = abstract if 'Abstract' in bases else declared
                                     target.add(st.value.value)
 
+        # v20 renamed the file `ir.model.access.csv` -> `ir.access.csv` and changed `model_id`
+        # from a `model_<name>` xmlid to the plain model name, so this reads the new shape.
         covered = set()
-        csv_path = os.path.join(root, 'security', 'ir.model.access.csv')
-        for line in open(csv_path, encoding='utf-8'):
-            if line.startswith('#') or line.startswith('id,'):
-                continue
-            parts = line.strip().split(',')
-            if len(parts) > 2 and parts[2].startswith('model_'):
-                covered.add(parts[2][len('model_'):])
+        csv_path = os.path.join(root, 'security', 'ir.access.csv')
+        with open(csv_path, encoding='utf-8-sig', newline='') as handle:
+            for row in csv.DictReader(handle):
+                model = (row.get('model_id') or '').strip()
+                if model:
+                    covered.add(model)
 
-        missing = sorted(
-            m for m in (declared - abstract - core_owned)
-            if m.replace('.', '_') not in covered)
+        missing = sorted(m for m in (declared - abstract - core_owned) if m not in covered)
         self.assertFalse(
             missing,
-            "these models have no ir.model.access row, so no ordinary user can use them:\n%s"
+            "these models have no ir.access row, so no ordinary user can use them:\n%s"
             % '\n'.join('  - %s' % m for m in missing))
 
-    def test_no_acl_row_grants_access_to_every_user(self):
-        """An ACL row with an empty group applies to EVERY user, portal and public included.
-        unit_inventory and commission do that 28 and 9 times; this module must not."""
+    def test_no_acl_row_is_groupless_with_an_empty_domain(self):
+        """This module's rows must all be real v20 permissions or real v20 restrictions.
+
+        The v18 version of this test said a groupless row "applies to EVERY user, portal and
+        public included". v20 inverted that (`odoo/addons/base/models/ir_access.py:131,358`): a
+        groupless row is a *restriction* and grants nothing, which is what made 36 models
+        inaccessible (B13). The assertion is unchanged - this module has no such row - but the
+        reason is now the opposite one, so the name and the text say what v20 means. A groupless
+        row WITH a domain is a legitimate restriction and is allowed.
+        """
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        csv_path = os.path.join(root, 'security', 'ir.model.access.csv')
-        blanket = []
-        for lineno, line in enumerate(open(csv_path, encoding='utf-8'), 1):
-            if line.startswith('#') or line.startswith('id,') or not line.strip():
-                continue
-            parts = line.strip().split(',')
-            if len(parts) >= 4 and not parts[3].strip():
-                blanket.append('%s:%d %s' % (os.path.basename(csv_path), lineno, parts[0]))
-        self.assertFalse(blanket, "ACL rows with no group grant access to all users:\n%s"
-                                  % '\n'.join(blanket))
+        csv_path = os.path.join(root, 'security', 'ir.access.csv')
+        dead = []
+        with open(csv_path, encoding='utf-8-sig', newline='') as handle:
+            for lineno, row in enumerate(csv.DictReader(handle), 2):
+                if not (row.get('id') or '').strip():
+                    continue
+                if not (row.get('group_id/id') or '').strip() and not (row.get('domain') or '').strip():
+                    dead.append('%s:%d %s' % (os.path.basename(csv_path), lineno, row['id']))
+        self.assertFalse(dead, "groupless rows with an empty domain grant nothing in v20:\n%s"
+                               % '\n'.join(dead))
