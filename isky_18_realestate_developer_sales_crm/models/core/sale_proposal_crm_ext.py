@@ -5,14 +5,15 @@ class SalesProposal(models.Model):
 
     opportunity_id = fields.Many2one('crm.lead', string='Opportunity')
 
-    @api.model
-    def create(self, vals):
-        proposal = super().create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        proposals = super().create(vals_list)
 
-        if proposal.user_id or proposal.sales_ids or proposal.split_deal:
-            proposal._build_commission_hierarchy()
+        for proposal in proposals:
+            if proposal.user_id or proposal.sales_ids or proposal.split_deal:
+                proposal._build_commission_hierarchy()
 
-        return proposal
+        return proposals
 
     def write(self, vals):
         commission_fields = {'user_id', 'sales_ids', 'split_deal'}

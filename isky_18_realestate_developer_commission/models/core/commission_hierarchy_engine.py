@@ -155,6 +155,18 @@ class CommissionHierarchyEngine(models.AbstractModel):
         the public entry points and calls this, which is resolution by explicit override
         rather than by mixin ordering.
         """
+        # sudo: this engine is automatic machinery, not a user action. It runs from
+        # `create`/`write` on a reservation, EOI or contract, so it fires for every salesperson,
+        # while B13 (v20) put the commission models behind commission_user_group - which a
+        # salesperson has no reason to hold. The commission lines are system-generated
+        # bookkeeping derived from the sales hierarchy; letting the engine write them as
+        # superuser is narrower than granting every salesperson CRUD on the commission tables.
+        # `.with_company(...)` is not optional: `_commission_basis_allows` falls back to
+        # `self.env.company` when a deal has no project (engine line ~106), and under sudo that
+        # would become the SUPERUSER's company instead of the acting user's - which flips
+        # eligibility and silently produces an empty hierarchy. The company is taken from the
+        # un-sudoed record, so the engine still answers as the acting user sees it.
         for rec in self:
-            rec.commission_ids = rec._commission_lines()
+            rec_sudo = rec.sudo().with_company(rec.company_id or rec.env.company)
+            rec_sudo.commission_ids = rec_sudo._commission_lines()
         return True

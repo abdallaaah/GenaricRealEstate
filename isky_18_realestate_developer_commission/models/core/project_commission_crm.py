@@ -54,21 +54,22 @@ class ProjectCommission(models.Model):
                 record.is_first_commission = False
 
 
-    @api.model
-    def create(self, vals):
-        # Get the developer_project_id from the values
-        developer_project_id = vals.get('developer_project_id')
-        if developer_project_id:
-            # Search for the last commission for this developer project
-            last_commission = self.search([
-                ('developer_project_id', '=', developer_project_id)
-            ], order='end_date desc', limit=1)
-            if last_commission:
-                # If there is a previous commission, set start_date to last end_date + 1 day
-                if last_commission.end_date:
-                    next_start_date = fields.Date.from_string(last_commission.end_date) + relativedelta(days=1)
-                    vals['start_date'] = next_start_date
-        return super(ProjectCommission, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            # Get the developer_project_id from the values
+            developer_project_id = vals.get('developer_project_id')
+            if developer_project_id:
+                # Search for the last commission for this developer project
+                last_commission = self.search([
+                    ('developer_project_id', '=', developer_project_id)
+                ], order='end_date desc', limit=1)
+                if last_commission:
+                    # If there is a previous commission, set start_date to last end_date + 1 day
+                    if last_commission.end_date:
+                        next_start_date = fields.Date.from_string(last_commission.end_date) + relativedelta(days=1)
+                        vals['start_date'] = next_start_date
+        return super(ProjectCommission, self).create(vals_list)
 
     @api.onchange('developer_project_id')
     def _onchange_developer_project_id(self):

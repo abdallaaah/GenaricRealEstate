@@ -333,35 +333,36 @@ class BrokerUnit(models.Model):
                 self.seller_sales_manager = False
                 self.seller_sales_director = False
 
-    @api.model
-    def create(self, vals):
+    @api.model_create_multi
+    def create(self, vals_list):
         is_portal = self.env.context.get('from_portal', False)
-        # Generate sequence if not already set
-        if not vals.get('sequence_number'):
-            if is_portal:
-                sale_type = vals.get('unit_sale_type', 'primary')
-            else:
-                sale_type = self.env.context.get('default_unit_sale_type', 'primary')
+        for vals in vals_list:
+            # Generate sequence if not already set
+            if not vals.get('sequence_number'):
+                if is_portal:
+                    sale_type = vals.get('unit_sale_type', 'primary')
+                else:
+                    sale_type = self.env.context.get('default_unit_sale_type', 'primary')
 
-            print(f"Using sale_type: {sale_type}")
+                if sale_type == 'primary':
+                    vals['sequence_number'] = self.env['ir.sequence'].next_by_code('unit.primary.sequence')
+                elif sale_type == 'resale':
+                    vals['sequence_number'] = self.env['ir.sequence'].next_by_code('unit.resale.sequence')
 
-            if sale_type == 'primary':
-                vals['sequence_number'] = self.env['ir.sequence'].next_by_code('unit.primary.sequence')
-            elif sale_type == 'resale':
-                vals['sequence_number'] = self.env['ir.sequence'].next_by_code('unit.resale.sequence')
+                # Set the name based on the generated sequence if sequence was generated
+                if vals.get('sequence_number'):
+                    vals['name'] = vals['sequence_number']
+            if vals.get('unit_type') == 'residential' and vals.get('built_up_area') <= 0:
+                raise ValidationError("Please Set BUA")
 
-            # Set the name based on the generated sequence if sequence was generated
-            if vals.get('sequence_number'):
-                vals['name'] = vals['sequence_number']
-        if vals.get('unit_type') == 'residential' and vals.get('built_up_area') <= 0:
-            raise ValidationError("Please Set BUA")
-
-        record = super(BrokerUnit, self).create(vals)
+        records = super(BrokerUnit, self).create(vals_list)
         # Phase 8: a unit created with a developer link but no code of its own reads the code
         # across once. A code supplied in vals wins - the broker may have been given one directly.
-        if record.developer_unit_id and not vals.get('system_code'):
-            record._read_system_code_from_developer()
-        return record
+        # Zipped so each record is judged against ITS OWN vals, not the first dict in the batch.
+        for record, vals in zip(records, vals_list):
+            if record.developer_unit_id and not vals.get('system_code'):
+                record._read_system_code_from_developer()
+        return records
 
     @api.depends('parent_source_id')
     def _compute_project_id(self):

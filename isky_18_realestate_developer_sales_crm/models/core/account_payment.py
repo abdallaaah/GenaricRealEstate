@@ -251,11 +251,15 @@ class AccountPayment(models.Model):
     # account.move records and reads bridge-owned fields (is_overseas,
     # overseas_payment_type, is_revenue_split_entry), so it is Mode A only. In Mode B it
     # does not exist and no journal entry is produced, per supplement S2.
-    @api.model
-    def create(self, values):
-        """Enforce EOI payment to allow only one payment of each type
-        (Sent or Received) for every EOI. Each EOI should have only one Sent
-        and one Received payment."""
+    def _resolve_realestate_links(self, values):
+        """Fill in the real-estate links a payment implies, and enforce EOI payment to allow
+        only one payment of each type (Sent or Received) for every EOI. Each EOI should have
+        only one Sent and one Received payment.
+
+        v20 (#83): this was the body of a single-dict `create` override. It is a helper now so
+        `create` can run it once per dict in `vals_list` without the body being re-indented;
+        it mutates `values` in place and returns it, exactly as before.
+        """
 
         # Skip validation if context flag is set (for programmatic refund creation)
         skip_validation = self._context.get('skip_eoi_payment_validation', False)
@@ -360,7 +364,14 @@ class AccountPayment(models.Model):
             if partner_id:
                 values['partner_id'] = partner_id
 
-        res = super(AccountPayment, self).create(values)
+        return values
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for values in vals_list:
+            self._resolve_realestate_links(values)
+
+        res = super(AccountPayment, self).create(vals_list)
 
         for payment in res:
             if payment.from_eoi:

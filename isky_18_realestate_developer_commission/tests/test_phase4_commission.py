@@ -206,14 +206,25 @@ class TestPhase4Commission(TransactionCase):
 
     @staticmethod
     def _mapping(doc):
-        """Who is on the hierarchy, and in which role."""
-        return {(line.employee_id.id, line.job_level_id.id) for line in doc.commission_ids}
+        """Who is on the hierarchy, and in which role.
+
+        Read through `sudo()`: `_as_operator` returns the document in the OPERATOR's
+        environment, and the operator here is a plain salesperson by design (that is the point
+        of #44). B13 + the owner's 2026-11-18 group decision mean a plain salesperson does not
+        read commission data - on v18 every internal user could, which is the assumption this
+        helper was written under. What these tests pin is that the four documents agree on the
+        mapping, not who may look at it; the reading persona is incidental and the documents are
+        still CREATED and built as the real user.
+        """
+        return {(line.employee_id.id, line.job_level_id.id) for line in doc.sudo().commission_ids}
 
     @staticmethod
     def _participants(doc):
         """The engine's participant resolution, which the commission basis does not gate - so
-        it is comparable across all four documents at once."""
-        return {user.id for user, _label in doc._commission_participants()}
+        it is comparable across all four documents at once. `sudo()` for the same reason as
+        `_mapping`: resolving participants reads `job.level`, which B13 gated.
+        """
+        return {user.id for user, _label in doc.sudo()._commission_participants()}
 
     def test_standard_salesperson_creates_opportunity_but_cannot_approve(self):
         """#44: a standard Odoo CRM user - base.group_user + sales_team.group_sale_salesman and
@@ -279,10 +290,11 @@ class TestPhase4Commission(TransactionCase):
             doc.with_user(self.operator)._build_commission_hierarchy()
 
         # every document must be eligible in its own right, so an empty mapping cannot pass
-        # by accident
+        # by accident. sudo() to READ for the same reason as `_mapping` - the documents were
+        # created and built as the real user above.
         for name, doc in docs.items():
             self.assertTrue(
-                doc.commission_ids,
+                doc.sudo().commission_ids,
                 "%s produced no commission hierarchy at all - criterion C cannot be judged "
                 "from an empty set" % name)
 
@@ -300,7 +312,7 @@ class TestPhase4Commission(TransactionCase):
 
         # all four roles present, including Sales Sector Manager, which the old lead copy
         # omitted entirely
-        levels = {line.job_level_id for line in reservation.commission_ids}
+        levels = {line.job_level_id for line in reservation.sudo().commission_ids}
         for lvl in (self.lvl_sales, self.lvl_manager, self.lvl_sector, self.lvl_director):
             self.assertIn(lvl, levels, "%s must be in the hierarchy" % lvl.name)
         self.assertEqual(len(baseline), 4, "four people, four roles")

@@ -27,11 +27,12 @@ class InstallmentPenalty(models.Model):
     last_calculation_date = fields.Date(string='Last Calculation Date')
     move_state = fields.Selection(related='move_id.state', string='Entry State')
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', 'New') == 'New':
-            vals['name'] = self.env['ir.sequence'].next_by_code('installment.penalty') or 'New'
-        return super().create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code('installment.penalty') or 'New'
+        return super().create(vals_list)
 
     @api.depends('delay_penalty_rate', 'installment_amount', 'number_of_periods')
     def _compute_penalty_amount(self):

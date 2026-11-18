@@ -332,11 +332,12 @@ class Eoi(models.Model):
             split_deal_vals = {k: v for k, v in split_deal_vals.items() if v not in ('', None, [])}
             eoi.write(split_deal_vals)
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', _('New')) == _('New'):
-            vals['name'] = self.env['ir.sequence'].next_by_code('eoi.eoi') or _('New')
-        return super().create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('eoi.eoi') or _('New')
+        return super().create(vals_list)
 
     def unlink(self):
         for rec in self:

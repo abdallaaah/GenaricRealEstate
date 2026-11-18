@@ -1976,21 +1976,23 @@ class SaleProposal(models.Model):
         for rec in self:
             rec.contract_amount = (rec.price_after_discount or 0) + (rec.maintenance_price or 0)
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', _('New')) == _('New'):
-            vals['name'] = self.env['ir.sequence'].next_by_code('sale.proposal') or _('New')
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('sale.proposal') or _('New')
 
-        proposal = super().create(vals)
+        proposals = super().create(vals_list)
 
-        if proposal.referred_by == 'broker':
-            proposal._check_and_create_broker_claim()
-        proposal._check_and_create_non_sales_claims()
+        for proposal in proposals:
+            if proposal.referred_by == 'broker':
+                proposal._check_and_create_broker_claim()
+            proposal._check_and_create_non_sales_claims()
 
-        if proposal.user_id:
-            proposal._build_commission_hierarchy()
+            if proposal.user_id:
+                proposal._build_commission_hierarchy()
 
-        return proposal
+        return proposals
 
     def write(self, vals):
         """Override write to check broker claim and commission achievements when amounts change"""

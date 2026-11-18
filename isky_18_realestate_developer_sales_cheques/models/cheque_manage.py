@@ -849,8 +849,14 @@ class ChequeManage(models.Model):
         values['credit_account'] = account_id
         return values
 
-    @api.model
-    def create(self, values):
+    def _resolve_realestate_links(self, values):
+        """Fill in the real-estate links a cheque implies, and resolve its credit account.
+
+        v20 (#83): this was the body of a single-dict `create` override. It is a helper now so
+        `create` can run it once per dict in `vals_list` without the body being re-indented.
+        It returns a NEW dict - `_resolve_incoming_credit_account(dict(values))` already copied
+        - so the caller must use the return value.
+        """
         values = self._resolve_incoming_credit_account(dict(values))
         proposal_id = values.get('sale_proposal_id')
         reservation_id = values.get('sale_reservation_id')
@@ -952,7 +958,13 @@ class ChequeManage(models.Model):
             if payer_id:
                 values['payer'] = payer_id
 
-        res =  super(ChequeManage, self).create(values)
+        return values
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list = [self._resolve_realestate_links(values) for values in vals_list]
+
+        res = super(ChequeManage, self).create(vals_list)
 
         for check in res:
             if check.from_eoi:

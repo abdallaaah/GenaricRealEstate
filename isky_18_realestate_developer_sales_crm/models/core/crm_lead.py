@@ -839,93 +839,104 @@ class CrmLead(models.Model):
             else:
                 rec.has_auth_approval = False
 
-    @api.model
-    def create(self, vals):
-        # Set lead_stage_id to first stage
-        vals['lead_stage_id'] = self.env['lead.stage'].search([('first', '=', True)], limit=1).id
+    @api.model_create_multi
+    def create(self, vals_list):
+        # v20 (#83): every vals dict is prepared on its own, and the per-record state the
+        # post-create block needs - whether this lead tripped the duplicate check, and who it
+        # was taken from - is collected alongside it. A single `warn_user` local would post one
+        # lead's warning onto another lead's chatter in a batch.
+        prepared = []
+        for vals in vals_list:
+            # Set lead_stage_id to first stage
+            vals['lead_stage_id'] = self.env['lead.stage'].search([('first', '=', True)], limit=1).id
 
-        # Handle unit number validation and conflict detection
-        unit_number_opp_list = [vals.get('unit_number')]
-        unit_number_opp_list = list(filter(None, unit_number_opp_list))
-        current_sales_person = vals.get('user_id')
+            # Handle unit number validation and conflict detection. The searches look at records
+            # already in the database, so this is per-vals exactly as it was on v18: two leads
+            # created in one call never saw each other then either.
+            unit_number_opp_list = [vals.get('unit_number')]
+            unit_number_opp_list = list(filter(None, unit_number_opp_list))
+            current_sales_person = vals.get('user_id')
 
-        if current_sales_person:
-            duplicated_opp = self.env['crm.lead'].search(
-                [('unit_number', 'in', unit_number_opp_list), ('user_id', '=', current_sales_person)])
-            conflict_opp = self.env['crm.lead'].search_count(
-                [('unit_number', 'in', unit_number_opp_list), ('user_id', '!=', current_sales_person)])
-            conflict_object = self.env['crm.lead'].search(
-                [('unit_number', 'in', unit_number_opp_list), ('user_id', '!=', current_sales_person)])
+            if current_sales_person:
+                duplicated_opp = self.env['crm.lead'].search(
+                    [('unit_number', 'in', unit_number_opp_list), ('user_id', '=', current_sales_person)])
+                conflict_opp = self.env['crm.lead'].search_count(
+                    [('unit_number', 'in', unit_number_opp_list), ('user_id', '!=', current_sales_person)])
+                conflict_object = self.env['crm.lead'].search(
+                    [('unit_number', 'in', unit_number_opp_list), ('user_id', '!=', current_sales_person)])
 
-            if duplicated_opp:
-                raise UserError('There is the same Unit Number For the sama Agent')
-            elif conflict_opp:
-                vals['is_conflict_unit'] = True
-                for o in conflict_object:
-                    vals['conflict_opp_ids'] = [(4, o.id)]
+                if duplicated_opp:
+                    raise UserError('There is the same Unit Number For the sama Agent')
+                elif conflict_opp:
+                    vals['is_conflict_unit'] = True
+                    for o in conflict_object:
+                        vals['conflict_opp_ids'] = [(4, o.id)]
 
-                conflict_object.update({
-                    'is_conflict_unit': True,
+                    conflict_object.update({
+                        'is_conflict_unit': True,
+                    })
+
+            # Format phone number
+            if vals.get('phone'):
+                vals['phone'] = self._phone_format(
+                    number=vals.get('phone'),
+                    country=vals.get('country_id'),
+                    force_format='INTERNATIONAL',
+                    raise_exception=True
+                )
+
+            # Handle duplicate detection
+            from_portal = 0
+            if vals.get('duplicate_portal'):
+                # the duplicate_portal is true if already duplicate from portal creation validation
+                from_portal = 1
+            vals, warn_user = self._handle_number_duplication(vals, None, from_portal)
+
+            # Set lead or opportunity sequence
+            if vals.get('type') == 'lead' and vals.get('lead_sequence', _("New")) == _("New"):
+                vals['lead_sequence'] = self.env['ir.sequence'].next_by_code('crm.lead') or _('New Lead')
+            elif vals.get('type') == 'opportunity' and vals.get('opportunity_sequence', _("New")) == _("New"):
+                vals['opportunity_sequence'] = self.env['ir.sequence'].next_by_code('crm.opportunity') or _(
+                    'New Opportunity')
+
+            # if lead was assigned to a sales person then set last_updated_date to now
+            if not vals.get('user_id') or vals.get('user_id'):
+                # check if is_personal_lead is true , if it is then prevent the auto assignement
+                if not vals.get('is_personal_lead'):
+                    # Get the next team and next user. Called once per lead, so a batch of N
+                    # walks the round-robin N times - what N separate v18 calls did.
+                    next_team = self._get_next_sales_team()
+                    next_user = next_team._get_next_sales_person() if next_team else self.env.user
+                    vals['user_id'] = next_user.id
+                    vals['team_id'] = next_team.id
+                    vals['last_updated_date'] = fields.Datetime.now()
+
+            prepared.append((vals, warn_user, current_sales_person))
+
+        # Create the records
+        records = super().create([vals for vals, _warn, _taken_from in prepared])
+
+        for res, (vals, warn_user, current_sales_person) in zip(records, prepared):
+            # Update unit's customer_id if both unit_id and partner_id are set
+            if res.unit_id and res.partner_id:
+                if vals.get('type') == 'opportunity':
+                    res.unit_id.sudo().write({'customer_id': res.partner_id.id})
+
+            # Show warning notification if needed
+            if warn_user:
+                self.env['bus.bus']._sendone(self.env.user.partner_id, 'simple_notification', {
+                    'type': 'danger',
+                    'title': _("Warning"),
+                    'message': _("You submitted a duplicate lead, please contact Operations Team!"),
                 })
+                internal_message = []
+                old_user_id_obj = self.env['res.users'].browse(current_sales_person)
+                internal_message.append(f'This lead is duplicated and coming from ({old_user_id_obj.name})'
+                                        f' and has assigned to the duplicate tracker user')
+                message = '\n'.join(internal_message)
+                res.message_post(body=f'{message}')
 
-        # Format phone number
-        if vals.get('phone'):
-            vals['phone'] = self._phone_format(
-                number=vals.get('phone'),
-                country=vals.get('country_id'),
-                force_format='INTERNATIONAL',
-                raise_exception=True
-            )
-
-        # Handle duplicate detection
-        from_portal = 0
-        if vals.get('duplicate_portal'):
-            # the duplicate_portal is true if already duplicate from portal creation validation
-            from_portal = 1
-        vals, warn_user = self._handle_number_duplication(vals, None, from_portal)
-
-        # Set lead or opportunity sequence
-        if vals.get('type') == 'lead' and vals.get('lead_sequence', _("New")) == _("New"):
-            vals['lead_sequence'] = self.env['ir.sequence'].next_by_code('crm.lead') or _('New Lead')
-        elif vals.get('type') == 'opportunity' and vals.get('opportunity_sequence', _("New")) == _("New"):
-            vals['opportunity_sequence'] = self.env['ir.sequence'].next_by_code('crm.opportunity') or _(
-                'New Opportunity')
-
-        # if lead was assigned to a sales person then set last_updated_date to now
-        if not vals.get('user_id') or vals.get('user_id'):
-            # check if is_personal_lead is true , if it is then prevent the auto assignement
-            if not vals.get('is_personal_lead'):
-                # Get the next team and next user
-                next_team = self._get_next_sales_team()
-                next_user = next_team._get_next_sales_person() if next_team else self.env.user
-                vals['user_id'] = next_user.id
-                vals['team_id'] = next_team.id
-                vals['last_updated_date'] = fields.Datetime.now()
-
-        # Create the record
-        res = super().create(vals)
-
-        # Update unit's customer_id if both unit_id and partner_id are set
-        if res.unit_id and res.partner_id:
-            print(vals.get('lead_sequence'))
-            if vals.get('type') == 'opportunity':
-                res.unit_id.sudo().write({'customer_id': res.partner_id.id})
-
-        # Show warning notification if needed
-        if warn_user:
-            self.env['bus.bus']._sendone(self.env.user.partner_id, 'simple_notification', {
-                'type': 'danger',
-                'title': _("Warning"),
-                'message': _("You submitted a duplicate lead, please contact Operations Team!"),
-            })
-            internal_message = []
-            old_user_id_obj = self.env['res.users'].browse(current_sales_person)
-            internal_message.append(f'This lead is duplicated and coming from ({old_user_id_obj.name})'
-                                    f' and has assigned to the duplicate tracker user')
-            message = '\n'.join(internal_message)
-            res.message_post(body=f'{message}')
-
-        return res
+        return records
 
     def reassign_leads(self, user_id):
         self = self.sudo()

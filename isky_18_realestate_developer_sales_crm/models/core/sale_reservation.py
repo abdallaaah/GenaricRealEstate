@@ -262,7 +262,15 @@ class SaleContract(models.Model):
         return 0.0
 
     def _get_default_maintenance_template(self):
-        return self.env['maintenance.template'].search([('default_for_reservation', '=', True)], limit=1)
+        # sudo: picking a default from a configuration table is a system read, not a user
+        # permission question. Before B13 `maintenance.template` had a groupless ACL row, which
+        # on v18 meant "readable by everyone"; v20 made groupless rows grant nothing, so the
+        # two-layer conversion put it behind real_state_project_user_group - and this default
+        # runs for EVERY user creating a reservation, so a salesperson without the inventory
+        # group hit AccessError on create. sudo keeps the default working without widening
+        # anyone's access to the table itself.
+        return self.env['maintenance.template'].sudo().search(
+            [('default_for_reservation', '=', True)], limit=1)
 
     maintenance = fields.Boolean('Maintenance', default=_default_maintenance)
     maintenance_template_id = fields.Many2one('maintenance.template', string='Maintenance Template', default=_get_default_maintenance_template)
@@ -896,15 +904,17 @@ class SaleContract(models.Model):
     def _onchange_commission_fields(self):
         self._build_commission_hierarchy()
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', _('New')) == _('New'):
-            vals['name'] = self.env['ir.sequence'].next_by_code('sale.reservation') or _('New')
-        record = super().create(vals)
-        record.reservation_date = fields.Date.today()
-        if record.user_id and not record.eoi_id:
-            record._build_commission_hierarchy()
-        return record
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('sale.reservation') or _('New')
+        records = super().create(vals_list)
+        for record in records:
+            record.reservation_date = fields.Date.today()
+            if record.user_id and not record.eoi_id:
+                record._build_commission_hierarchy()
+        return records
 
     def write(self, vals):
         result = super().write(vals)
