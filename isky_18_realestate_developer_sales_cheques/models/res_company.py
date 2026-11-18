@@ -13,7 +13,7 @@ class ResCompany(models.Model):
     cheque_incoming_credit_account_id = fields.Many2one(
         'account.account',
         string='Incoming Cheque Credit Account',
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         help="Credit account used for every incoming cheque this company creates. "
              "cheque.manage.credit_account is mandatory at the database level and no "
              "cheque-creating action supplies it, so without this setting creating a "

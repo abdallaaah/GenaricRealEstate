@@ -17,9 +17,9 @@ class TestS8ChequeSettings(TransactionCase):
         self.journal = self.env['account.journal'].search(
             [('type', 'in', ('bank', 'cash')), ('company_id', '=', self.company.id)], limit=1)
         self.account = self.env['account.account'].search(
-            [('deprecated', '=', False), ('company_ids', 'in', self.company.ids)], limit=1)
+            [('active', '=', True), ('company_ids', 'in', self.company.ids)], limit=1)
         if not self.account:
-            self.account = self.env['account.account'].search([('deprecated', '=', False)], limit=1)
+            self.account = self.env['account.account'].search([('active', '=', True)], limit=1)
         self.partner = self.env['res.partner'].create({
             'name': 'S8 Cheque Customer', 'national_id': 'S8-NID-0001',
         })
@@ -120,7 +120,7 @@ class TestS8ChequeSettings(TransactionCase):
         """A caller's own credit account is never overwritten - not by the legacy default_get,
         and not by the company setting."""
         other = self.env['account.account'].search(
-            [('deprecated', '=', False), ('id', '!=', self.account.id)], limit=1)
+            [('active', '=', True), ('id', '!=', self.account.id)], limit=1)
         self.assertTrue(other, "need a second account to prove the caller's value survives")
         self.company.cheque_incoming_credit_account_id = self.account
 

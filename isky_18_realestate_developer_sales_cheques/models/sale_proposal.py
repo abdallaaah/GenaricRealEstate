@@ -21,19 +21,21 @@ class SaleProposal(models.Model):
     ], string='Number of Banks', default='1')
 
     cheque_starting_number = fields.Char(string='Starting Cheque Number (Bank 1)')
-    bank_id = fields.Many2one('res.bank', string='Bank 1')
+    # v20: the res.bank model was removed; a bank is modelled as a res.partner. Same repoint as
+    # accounting/models/account_payment.py (credit_bank_id) and construction's vendor_commitment.
+    bank_id = fields.Many2one('res.partner', string='Bank 1')
     bank_1_installments_count = fields.Integer(
         string='Number of Installments (Bank 1)',
         help='Number of installments to assign to Bank 1. Leave 0 or empty to auto-distribute.')
 
     cheque_starting_number_2 = fields.Char(string='Starting Cheque Number (Bank 2)')
-    bank_id_2 = fields.Many2one('res.bank', string='Bank 2')
+    bank_id_2 = fields.Many2one('res.partner', string='Bank 2')
     bank_2_installments_count = fields.Integer(
         string='Number of Installments (Bank 2)',
         help='Number of installments to assign to Bank 2. Leave 0 or empty to auto-distribute.')
 
     cheque_starting_number_3 = fields.Char(string='Starting Cheque Number (Bank 3)')
-    bank_id_3 = fields.Many2one('res.bank', string='Bank 3')
+    bank_id_3 = fields.Many2one('res.partner', string='Bank 3')
     bank_3_installments_count = fields.Integer(
         string='Number of Installments (Bank 3)',
         help='Number of installments to assign to Bank 3. Leave 0 or empty to auto-distribute.')

@@ -10,7 +10,7 @@ class ResConfigSettings(models.TransientModel):
         'account.account',
         related='company_id.cheque_incoming_credit_account_id',
         readonly=False,
-        domain=[('deprecated', '=', False)],
+        domain=[('active', '=', True)],
         string='Incoming Cheque Credit Account')
 
     cheques_enabled = fields.Boolean(
