@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/server.py", line 127, in run
+    main(args)
+  File "/opt/odoo/odoo20/odoo/cli/server.py", line 104, in main
+    db._create_empty_database(db_name)
+  File "/opt/odoo/odoo20/odoo/modules/db.py", line 344, in _create_empty_database
+    sys_cr = odoo.sql_db.db_connect(db_system_name).cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/odoo20/odoo/sql_db.py", line 801, in cursor
+    cnx = self.__pool.borrow(self.__dsn)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/odoo20/odoo/sql_db.py", line 714, in borrow
+    result = psycopg2.connect(
+             ^^^^^^^^^^^^^^^^^
+  File "/opt/odoo/odoo20/venv/lib/python3.12/site-packages/psycopg2/__init__.py", line 122, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (127.0.0.1), port 5432 failed: FATAL:  password authentication failed for user "odoo18"
+connection to server at "localhost" (127.0.0.1), port 5432 failed: FATAL:  password authentication failed for user "odoo18"
+
