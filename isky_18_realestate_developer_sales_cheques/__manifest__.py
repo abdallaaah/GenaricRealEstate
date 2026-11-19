@@ -30,6 +30,10 @@ Enforced by claude/scripts/lint_guard_pattern.py.
         'isky_cheque_management',
     ],
     'data': [
+        # The salesperson's scoped access to the cheques of their OWN deals (owner, 2026-11-19).
+        # It belongs here and nowhere else: the domain names sale_proposal_id /
+        # sale_reservation_id / eoi_id, which are this bridge's own fields.
+        'security/ir.access.csv',
         # Phase 3c step 2a: this bridge's column on L2's installment list
         'views/l2_view_extensions.xml',
         'views/res_config_settings_views.xml',

@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+salesperson_own_deal_cheques,Salesperson: cheques of their own deals,cheque.manage,sales_team.group_sale_salesman,cru,"['|', '|', ('sale_proposal_id.user_id', '=', user.id), ('sale_reservation_id.user_id', '=', user.id), ('eoi_id.user_id', '=', user.id)]"
