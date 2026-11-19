@@ -2409,3 +2409,81 @@ later instead of immediately. Either a salesperson may see the cheques attached 
 deals or they may not, and that is a product decision, not a migration one. **Raised for the
 owner rather than papered over**, and recorded in the backlog so the two sites are not mistaken
 for an oversight.
+
+## 2026-11-19 — Owner: a salesperson sees the cheques of their OWN deals; and the generic module must not know about real estate
+
+Two owner points, one of which corrects a real design leak I had left in place.
+
+### D1 — the last piece of #86: salespeople see their own deals' cheques
+
+**Owner decision 2026-11-19:** yes, a salesperson may see the cheques of their own deals. Note
+the scope in the instruction - *their own* - which rules out the simple answer.
+
+**Not implemented by implying `group_cheque_user` from the sales groups.** That group is also
+reached by `account.group_account_invoice`, and an accountant must see **every** cheque; if the
+salesperson route shared that group, scoping it would break accounting, and not scoping it would
+ignore the "own deals" part of the instruction.
+
+**Implemented instead as a domain-scoped permission row**, which is exactly what v20's `ir.access`
+is for and what this repo already does twelve times over (`user_real_state_unit_assigned_rule`
+and its siblings): a row **with** a group **and** a domain is a permission narrowed to matching
+records. So:
+
+- `group_cheque_user` keeps its unscoped `cru` - accountants and cheque staff see all cheques.
+- `sales_team.group_sale_salesman` gets its own `cru` row on `cheque.manage` scoped to
+  `sale_proposal_id.user_id`, `sale_reservation_id.user_id` or `eoi_id.user_id` being the acting
+  user. Permission rows union, so a salesperson who is *also* an accounting user still sees
+  everything - correct, and it falls out of the semantics rather than needing a special case.
+
+A consequence worth stating: a cheque with **no** deal link is invisible to a plain salesperson.
+That is the intended reading of "their own deals", not an oversight.
+
+**The row lives in the BRIDGE** (`isky_18_realestate_developer_sales_cheques`), which is the only
+module that may hold it: the domain names `sale_proposal_id` / `sale_reservation_id` / `eoi_id`,
+which the bridge itself adds to `cheque.manage`. Putting it in the generic module would be the
+very leak D2 is about.
+
+### D2 — the generic module knew about `sale_proposal_id`, and should not have
+
+**Owner is right, and this was a real leak I had left.** `isky_cheque_management` is clean of
+real-estate references except one place: `cheque_manage.submit_under_collection_action` did
+
+    sale_proposal = getattr(self, 'sale_proposal_id', False)
+    is_old_contract = sale_proposal.is_old_contract if sale_proposal else False
+
+The `getattr` kept it from crashing without the bridge, but the generic module still **encoded
+knowledge of a real-estate extension** - a field name and the `is_old_contract` concept. Being
+defensive is not the same as being generic.
+
+**Replaced with a hook.** The generic model declares `_scan_waived()`, which answers "may this
+cheque proceed to Under Collection without a scan?" and whose generic answer is **no**. The
+bridge overrides it with the real-estate rule (a contract migrated from a previous system has no
+scan to attach). The generic module now names nothing from the real-estate layer.
+
+Checked, not assumed: a full sweep of the module for real-estate concept names
+(`sale_proposal`, `reservation`, `installment`, `eoi`, `unit_id`, `developer`, `is_old_contract`)
+now returns only historical comments. `cheque.manage.project_id` stays - it is core Odoo's
+`project.project`, not a real-estate project.
+
+### 2026-11-19 — both decisions implemented and measured
+
+| Gate | Log | Exit | Result |
+|---|---|---|---|
+| Mode A + cheque | `claude/logs/fin2_modea.log` | **0** | **0 failed, 0 error(s) of 173** |
+| Mode B + cheque | `claude/logs/fin_modeb.log` | **0** | **0 failed, 0 error(s) of 173** |
+| Lints ×5 | — | **0** | all pass |
+
+173, up from 169: four new tests in
+`sales_cheques/tests/test_86_salesperson_cheque_access.py`, covering both halves of D1 (the
+salesperson sees their own deal's cheques; does **not** see another salesperson's) plus the two
+`action_show_cheques` buttons that #86 had left pending the decision, and D2's hook.
+
+Two mistakes of my own, both caught by running rather than by reading:
+
+- The genericness test first grepped the module's source for `sale_proposal_id`, which **matched
+  its own docstring** - the one on `_scan_waived` explaining which field name was removed. A test
+  that fails on its own documentation is worse than no test, so it now parses the module with
+  `ast` and inspects attribute accesses and string constants, ignoring docstrings.
+- The button test drove `sale.proposal`, which has no `action_show_cheques` - the method is on
+  `real.estate.sale.reservation` and `eoi.eoi`. It now exercises both, which is the right
+  coverage anyway, since those are exactly the two sites the decision unblocked.

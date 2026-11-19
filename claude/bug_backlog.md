@@ -609,7 +609,7 @@ survives, so even their subjects are unknown.
     groupless row ("grants to everyone"); renamed to
     `test_no_acl_row_is_groupless_with_an_empty_domain`, same assertion, v20's reason.
 
-86. **FIXED 2026-11-19 (14 of 16); 2 raised as a product question — non-sudo reads of group-gated models. Re-measured 2026-11-19: 16 CROSS-DOMAIN
+86. **CLOSED 2026-11-19 (16 of 16) — non-sudo reads of group-gated models. Re-measured 2026-11-19: 16 CROSS-DOMAIN
     sites are the actual risk, not the flat 65.** To be clear about what this is NOT: the groups
     themselves are applied and verified green - that was B13. This item is about *call sites*
     that read a gated model without `sudo()`, which raise `AccessError` for a user who does not
@@ -670,12 +670,21 @@ survives, so even their subjects are unknown.
     persona guard was checking `group_ids` (direct membership) instead of `has_group`
     (effective), so it had been asserting the wrong thing.
 
-    **STILL OPEN - a product question, not a migration one:** `action_show_cheques` on `eoi.eoi`
-    and `real.estate.sale.reservation` searches `cheque.manage` **and then returns a window
-    action on it**. `sudo()` would be theatre - the window re-checks ACLs, so the user hits the
-    error one click later. **Either a salesperson may see the cheques on their own deals or they
-    may not; that needs an owner decision.** Listed here so the two sites are not later mistaken
-    for an oversight.
+    **The last 2 are now done too. Owner decision 2026-11-19: a salesperson may see the cheques
+    of their OWN deals.** `action_show_cheques` on `eoi.eoi` and `real.estate.sale.reservation`
+    searches `cheque.manage` and then returns a window action on it, so `sudo()` would have been
+    theatre - the window re-checks ACLs and the user would meet the error one click later.
+
+    Implemented as a **domain-scoped permission row** in the bridge, not a group implication:
+    `group_cheque_user` is also reached from `account.group_account_invoice` and an accountant
+    must see every cheque, so scoping that shared group would have broken accounting while not
+    scoping it would have ignored "their own". `sales_team.group_sale_salesman` therefore gets
+    its own `cru` row on `cheque.manage` narrowed to `sale_proposal_id.user_id` /
+    `sale_reservation_id.user_id` / `eoi_id.user_id` being the acting user. Permission rows
+    union in v20, so a salesperson who is also an accounting user still sees everything.
+
+    A consequence by design, not an oversight: a cheque with **no** deal link is invisible to a
+    plain salesperson. Both halves are pinned by tests - sees own, does not see another's.
 
 87. **v18 BUG, FIXED ON v20 AS A SIDE EFFECT OF #84; CLIENT AUDIT TOOL READY 2026-11-18 — three Boolean settings could not be turned
     off.** On v18, `ir.config_parameter.get_param` returned the stored **string**, so a setting
