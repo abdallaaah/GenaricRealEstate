@@ -49,7 +49,7 @@
    </record>
 
     <!-- Phase 2b: the cash-in-out statement view moved to
-         arkzayed_18_gt_cheque_management/views/account_move_views.xml, alongside the report
+         isky_cheque_management/views/account_move_views.xml, alongside the report
          action it invokes. -->
 
 </odoo>

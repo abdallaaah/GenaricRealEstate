@@ -43,7 +43,7 @@ isky_18_realestate_developer_mode_b instead.
         # here explicitly to make the Mode-A intent unambiguous.
         'isky_18_realestate_developer_sales_accounting',
         # NOTE: the cheque bridge isky_18_realestate_developer_sales_cheques (supplement S1) is NOT
-        # listed explicitly. It is auto_install on (arkzayed_18_gt_cheque_management + L2); it will
+        # listed explicitly. It is auto_install on (isky_cheque_management + L2); it will
         # auto-join Mode A once the cheque module is present. It is omitted here so Mode A is not
         # hard-blocked while that (legacy) cheque module is migrated to v20.
     ],

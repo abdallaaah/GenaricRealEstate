@@ -10,7 +10,7 @@ class AccountPayment(models.Model):
 
     real_estate_ref = fields.Char("Real Estate Ref.")
 
-    # --- from arkzayed_18_gt_cheque_management/models/account_payment.py (not actually cheque-specific) ---
+    # --- from isky_cheque_management/models/account_payment.py (not actually cheque-specific) ---
     user_id = fields.Many2one('res.users', default=lambda self: self.env.user)
     is_credit_card = fields.Boolean(string="Credit Card")
     card_number = fields.Char()

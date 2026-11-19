@@ -278,7 +278,7 @@ class SaleProposal(models.Model):
         num_banks = int(self.number_of_banks or '1')
 
         # Get Journal
-        journal_param = self.env["ir.config_parameter"].sudo().get_int("arkzayed_18_gt_cheque_management.journal_id")
+        journal_param = self.env["ir.config_parameter"].sudo().get_int("cheque.journal_id")
         journal = self.env['account.journal'].browse(journal_param)
 
         # Helper to calculate how much of the line is still uncovered

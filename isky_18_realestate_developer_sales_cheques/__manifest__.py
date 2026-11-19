@@ -27,7 +27,7 @@ Enforced by claude/scripts/lint_guard_pattern.py.
     'author': 'iSkyDev',
     'depends': [
         'isky_18_realestate_developer_sales_crm',
-        'arkzayed_18_gt_cheque_management',
+        'isky_cheque_management',
     ],
     'data': [
         # Phase 3c step 2a: this bridge's column on L2's installment list

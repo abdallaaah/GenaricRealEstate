@@ -9,10 +9,14 @@ It lives in L0 because L0 is the one module every layer and bridge depends on, a
 to no single layer - L1 declares 20, L2 declares 16, and L0, L2 and L3 read them. Called from
 `migrations/18.0.1.1/pre-migrate.py`.
 
-Deliberately NOT renamed: `arkzayed_18_gt_cheque_management.journal_id`. That key is **written by
-the legacy cheque module's own settings page**, which this branch may not edit, so renaming our side
-would simply stop us reading what the user sets. It stays until that module is dealt with - backlog
-#29 and open question 12.3, both already parked for a later decision.
+The cheque key WAS renamed, 2026-11-19: it is now `cheque.journal_id`. It used to be
+`arkzayed_18_gt_cheque_management.journal_id` and was deliberately left alone, because the value
+is written by the cheque module's own settings page and that module could not be edited from this
+branch - so renaming only our side would have stopped us reading what the user sets. The owner's
+2026-11-19 exception made the cheque module editable and renamed it to `isky_cheque_management`,
+so both sides moved together and backlog #33 is closed. The key deliberately carries the neutral
+`cheque.` prefix, not `realestate.`: the cheque module is now a generic product with nothing
+real-estate-specific in it.
 """
 
 import logging

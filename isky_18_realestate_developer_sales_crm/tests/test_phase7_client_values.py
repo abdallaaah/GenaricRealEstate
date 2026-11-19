@@ -161,7 +161,7 @@ class TestPhase7ConfigKeys(TransactionCase):
                 continue
             # the legacy cheque module's own settings page writes this one; our side may only
             # read it until that module is dealt with (12.3 / backlog #29)
-            if key == 'arkzayed_18_gt_cheque_management.journal_id':
+            if key == 'cheque.journal_id':
                 continue
             offenders.append('%s -> %s' % (name, key))
         self.assertFalse(offenders, "client-prefixed config keys remain: %s" % offenders)

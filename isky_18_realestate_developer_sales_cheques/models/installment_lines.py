@@ -75,7 +75,7 @@ class LoanLine(models.Model):
             raise ValidationError(_("This installment is already fully paid."))
 
         # Get the cheque journal from config
-        journal_param = self.env["ir.config_parameter"].sudo().get_int("arkzayed_18_gt_cheque_management.journal_id")
+        journal_param = self.env["ir.config_parameter"].sudo().get_int("cheque.journal_id")
         if not journal_param:
             raise ValidationError(_("Please configure the cheque journal in settings."))
 

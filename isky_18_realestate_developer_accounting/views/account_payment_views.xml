@@ -75,7 +75,7 @@
         </field>
     </record>
 
-    <!-- from arkzayed_18_gt_cheque_management/views/account_payment.xml
+    <!-- from isky_cheque_management/views/account_payment.xml
          (not actually cheque-specific - credit card fields, see account_payment.py) -->
     <record id="account_payment_form_view_inherit_credit_card" model="ir.ui.view">
         <field name="name">account.payment.form.view.inherit.credit.card</field>

@@ -52,7 +52,7 @@ definition in models/config/job_level.py.
         # S2). Mode A coupling lives in isky_18_realestate_developer_sales_accounting.
         'account',
         # Phase 3 step 3: the hard dependency on the optional L1 cheque module
-        # (arkzayed_18_gt_cheque_management) was removed. Every sales<->cheque link now
+        # (isky_cheque_management) was removed. Every sales<->cheque link now
         # lives in isky_18_realestate_developer_sales_cheques (supplement S1), so this
         # module installs with no cheque module present at all.
     ],

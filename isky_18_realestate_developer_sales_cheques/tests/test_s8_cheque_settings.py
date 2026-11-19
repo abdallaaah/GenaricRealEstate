@@ -27,7 +27,7 @@ class TestS8ChequeSettings(TransactionCase):
         self.assertTrue(self.account, "an account is required")
         # the creating actions read this legacy parameter for the journal (backlog #33)
         self.env['ir.config_parameter'].sudo().set_str(
-            'arkzayed_18_gt_cheque_management.journal_id', str(self.journal.id))
+            'cheque.journal_id', str(self.journal.id))
 
     def _cheque_vals(self, **extra):
         """Exactly what a real caller passes - deliberately WITHOUT credit_account, which is
@@ -155,9 +155,23 @@ class TestS8ChequeSettings(TransactionCase):
         choke point is in place rather than re-testing each of the 11 callers."""
         self.assertTrue(hasattr(self.env['cheque.manage'], '_resolve_incoming_credit_account'))
         self.company.cheque_incoming_credit_account_id = self.account
-        # a maintenance line's action is one of the 11 - drive it end to end
+        # a maintenance line's action is one of the 11 - drive it end to end.
+        #
+        # The contract carries a unit on a project deliberately. This test was written
+        # 2026-11-06; the day after, sales_crm gained
+        # maintenance_installment_lines._check_line_has_resolvable_project, which refuses a line
+        # that cannot name a project. The fixture has been invalid ever since and nobody could
+        # find out, because sales_cheques could not install until the cheque module was migrated
+        # (2026-11-19). The constraint is the intended rule - it is what lets a project's
+        # installments setting be locked - so the fixture is what changes here.
+        project = self.env['realestate.project'].create({
+            'name': 'S8 Project', 'abbreviation': 'S8P'})
+        unit = self.env['real.estate.unit'].create({
+            'name': 'S8U01', 'abbreviation': 'S8U01',
+            'parent_source_id': '%s,%d' % (project._name, project.id)})
         proposal = self.env['sale.proposal'].create({
             'customer_id': self.partner.id, 'company_id': self.company.id,
+            'unit_id': unit.id,
         })
         line = self.env['maintenance.installment.lines'].create({
             'name': 'S8 maintenance', 'amount': 2500.0, 'serial': 1,

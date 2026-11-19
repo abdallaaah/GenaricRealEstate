@@ -18,7 +18,7 @@ class AccountMove(models.Model):
     # Phase 2b: the cash-in-out statement feature (journal_type field,
     # action_cash_in_out_statement, and its is_receipt / _get_arabic_amount /
     # calculate_total_amount / get_currency_name helpers) moved to
-    # arkzayed_18_gt_cheque_management, where its report action and template live. It had an
+    # isky_cheque_management, where its report action and template live. It had an
     # env.ref into that module while this bridge did not depend on it.
 
     # --- from arkzayed_18_realestate_development/models/account_invoice.py ---

@@ -22,7 +22,7 @@ stripped back out of this module along with it.
 
 Cheque-dependent fields and logic were intentionally left in place in
 arkzayed_18_realestate_development (account.payment) and in
-arkzayed_18_gt_cheque_management, and are not part of this module.
+isky_cheque_management, and are not part of this module.
 
 Phase 2 (see claude/decisions_log.md): every field/method here that pointed to sale.proposal,
 real.estate.sale.reservation, eoi.eoi, installment.lines/maintenance.installment.lines,
