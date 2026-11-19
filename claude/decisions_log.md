@@ -2559,3 +2559,65 @@ stopping at a green answer:**
 **Both closed. No client-database deployment is blocked by #44 or #52 any more.** The remaining
 items that touch a release are #80 and #81 (commission released without a collection check; a
 returned cheque not reversing commission), which are functional, not migration work.
+
+## 2026-11-19 — #80 and #81: the two unambiguous defects fixed; the policy question raised
+
+Both items mix **plain defects** with a **business rule** that is not mine to invent. The defects
+are fixed here; the rule is put to the owner rather than guessed at, because every sensible answer
+produces different code.
+
+### What was measured, correcting two of the items' own claims
+
+- **#80 says "commission is released with no check on collection". The check does exist** -
+  `_auto_create_commission_achievements` compares the contract's collection percentage against
+  each user's plan threshold and skips with a reason when it is short
+  (`sale_proposal.py:3268-3272`). What is missing is any **re-check afterwards**: once an
+  achievement exists, `action_confirm()` and `action_create_payment()` never look at collection
+  again, and `commission_amount` is a plain stored Float that nothing recomputes. So the accurate
+  statement is "commission is released once and never revisited", not "never checked".
+- **#80's `commission_achievement_ids` is worse than the item says.** It reads "declared
+  nowhere", and an L2 comment claims it "moved to
+  isky_18_realestate_developer_commission/.../sale_proposal_crm_ext.py". It did not: that file
+  declares only `commission_ids`. The field exists in **no module at all**, so the move was
+  planned and never completed. `action_generate_commissions` uses it only in its chatter line,
+  **after** doing all its work - and since the exception rolls the transaction back, the button
+  has never created anything on any version.
+
+### Fixed now
+
+**#80(a) - the button's AttributeError.** The chatter line now counts through the model instead of
+the phantom field:
+`self.env['realestate.commission.achievement'].search_count([('sale_proposal_id', '=', rec.id)])`.
+No new L2 field and no new coupling - the method already instantiates that model two lines
+earlier, so this adds nothing it did not already depend on.
+
+**#80(b) - AccessError for every non-manager.** `sale.commission.plan` and
+`realestate.commission.achievement` were read without `sudo()`. Per the owner's 2026-11-18
+decision a salesperson holds no commission group, so the button raised `AccessError` for exactly
+the people most likely to press it. Both are now `sudo()`, on the same reasoning as
+`_commission_build`: this is automatic machinery deriving records from configuration, not a user
+browsing commission data. It does not widen anyone's access to the tables.
+
+**#81(b) - already fixed, verified not re-fixed.** The item's "with `cheque.manage` granting
+`base.group_user` full CRUD" no longer holds: the cheque module's two-layer groups replaced that
+row on 2026-11-19, so a plain internal user cannot touch a cheque at all now.
+
+### The defect I will not fix without a decision
+
+`action_return` builds accounting for **two** states only - `collect` (reversal entry) and
+`register` (return-account entry). From **any other state, `done` (Collected) included**, both
+branches are skipped and line 822 writes `state = 'return_to_client'` with **no journal entry at
+all**. That is #81's measurement exactly: collection fell 600,000 to 0.00, books and commission
+untouched.
+
+The fix is not mechanical, because it turns on a rule nobody has stated:
+
+1. **May an already-Collected cheque be returned at all?** If no, a state guard is the whole fix.
+   If yes, it needs its own reversal entry, which does not exist today.
+2. **When collection drops below a plan threshold that commission was already released on, what
+   happens to the commission?** Reverse it, flag it for a manager, or leave it and report?
+3. **Who may do it?** Today any user with cheque write access can.
+
+Guessing here would silently invent accounting policy, so #80's remaining half and #81's remain
+OPEN with the question recorded, and the two items' numbers kept so the measurements above are not
+lost.

@@ -526,6 +526,29 @@ survives, so even their subjects are unknown.
     is an `AccessError` for any non-manager on every explicit trigger. **Not touched by #79's fix** -
     #79 gates who may open the gate, not what happens after.
 
+    **Those two are FIXED 2026-11-19; the first paragraph is still OPEN and needs a policy
+    decision.** Also, two of this item's own claims were corrected by measurement:
+
+    - "**no check on collection**" is not accurate. `_auto_create_commission_achievements`
+      *does* compare collection against each user's plan threshold and skips with a reason
+      (`sale_proposal.py:3268`). What is missing is any **re-check after release**: `action_confirm()`
+      and `action_create_payment()` never look again, and `commission_amount` is a stored Float
+      nothing recomputes. The accurate statement is "released once and never revisited".
+    - `commission_achievement_ids` is worse than "declared nowhere" suggests: an L2 comment says it
+      moved to `commission/models/core/sale_proposal_crm_ext.py`, which declares only
+      `commission_ids`. It exists in **no module**, so the move was planned and never done. The
+      read sat in the chatter line **after** all the work, and the exception rolled the transaction
+      back - so **this button had never created anything on any version**.
+
+    Fixed: the log line counts through `realestate.commission.achievement` instead of the phantom
+    field, and the plan + achievement lookups are `sudo()` (machinery deriving records from
+    configuration, same reasoning as `_commission_build`; a salesperson holds no commission group
+    per the owner's 2026-11-18 decision, so the button failed for exactly the people most likely
+    to press it). Four tests in
+    `isky_18_realestate_developer_commission/tests/test_80_generate_commissions.py`, including one
+    that fails if the phantom field is ever read again without being declared. Gate: 177 tests,
+    0 failed, 0 errors (`claude/logs/b80_modea.log`).
+
 81. `[RECONSTRUCTED]` <!-- transcript line 1414 --> **OPEN** — a salesperson can return a collected
     cheque, and commission does not follow. `action_return`, `action_return_to_client` and the
     `under.collection.wizard` route all succeed on a cheque in `done` (Collected), with
@@ -535,6 +558,22 @@ survives, so even their subjects are unknown.
 
     Also carries the "Sign by Client" button's missing `groups=`, which cannot be added until the
     contract form leaves the monolith in Phase 9 (SC-D5 in the decisions log).
+
+    **Partly addressed 2026-11-19, and the mechanism is now measured precisely.** The ACL half is
+    gone: `cheque.manage` no longer grants `base.group_user` full CRUD - the cheque module's
+    two-layer groups replaced that row, so a plain internal user cannot touch a cheque at all.
+
+    The state half is confirmed and sharper than the item states. `action_return` builds
+    accounting for **exactly two** states - `collect` (reversal entry) and `register`
+    (return-account entry). From **any other state, `done` (Collected) included**, both branches
+    are skipped and the method falls to its last line, writing `state = 'return_to_client'` with
+    **no journal entry at all**. That is this item's measurement exactly: collection fell 600,000
+    to 0.00 with the books and the commission untouched.
+
+    **Still OPEN deliberately - the fix needs a rule nobody has stated.** See the decisions log,
+    "2026-11-19 - #80 and #81": may an already-Collected cheque be returned at all; if yes it
+    needs a reversal entry that does not exist; what happens to commission already released on
+    collection that has since dropped; and who may do it. Guessing would invent accounting policy.
 
 82. `[RECONSTRUCTED]` <!-- transcript line 1584 --> **OPEN, and the cause of the 2026-11-09 docs
     loss** — `.gitignore:6` is `*.md`, unanchored, so every markdown file in the repository is
