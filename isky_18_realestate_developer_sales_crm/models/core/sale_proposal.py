@@ -1737,7 +1737,7 @@ class SaleProposal(models.Model):
             raise ValidationError(_("No plan with the Sale flag set to True found."))
 
         self.state = 'pending_approvals'
-        self.unit_id.unit_status = 'reserved'
+        self.unit_id.sudo().unit_status = 'reserved'
 
     def action_sent_to_client(self):
         self.ensure_one()
@@ -1883,7 +1883,7 @@ class SaleProposal(models.Model):
             self._create_delivery_invoice()
 
         self.state = 'delivered'
-        self.unit_id.unit_status = 'delivered'
+        self.unit_id.sudo().unit_status = 'delivered'
 
     def action_cancel_contract(self):
         """Cancel contract at any stage"""
@@ -1919,7 +1919,7 @@ class SaleProposal(models.Model):
         })
 
         if self.unit_id:
-            self.unit_id.unit_status = 'available'
+            self.unit_id.sudo().unit_status = 'available'
 
     @api.depends('down_payment', 'eoi_amount', 'reservation_payment')
     def _compute_down_payment_remaining(self):
@@ -2084,10 +2084,16 @@ class SaleProposal(models.Model):
         result = super(SaleProposal, self).write(vals)
 
         # Once the contract is signed by the client, the unit is sold.
+        # sudo (#86): the sixth unit-status transition a sales document owns. Signing is gated
+        # on director_manager_group, and a Director has no reason to hold inventory WRITE - so
+        # before this, signing a contract raised
+        # "You are not allowed to modify 'Real Estate Unit'". Same precedent as the hold,
+        # initial-reservation, terminate, discount-approval and sale-request paths, and as
+        # _cron_check_expired_reservation, which has always sudoed this write.
         if vals.get('state') == 'signed_client':
             for rec in self:
                 if rec.unit_id:
-                    rec.unit_id.unit_status = 'sold'
+                    rec.unit_id.sudo().unit_status = 'sold'
 
         # Trigger fields for broker claim
         broker_trigger_fields = ['eoi_amount', 'reservation_payment', 'price_after_discount', 'referred_by',
@@ -2775,7 +2781,11 @@ class SaleProposal(models.Model):
 
         [line.unlink() for line in self.installment_parking_line_ids]
         for rec in self:
-            template = self.env['maintenance.template'].browse(self.parking_installment_template_id.id)
+            # sudo (#86): maintenance.template is inventory configuration. Same model as the
+            # sibling read fixed on 2026-11-18; this one fires when a salesperson presses
+            # Calculate Parking Installment. The first version of the test passed here only
+            # because an earlier sudo() write had warmed the cache - cold, it raised AccessError.
+            template = self.env['maintenance.template'].sudo().browse(self.parking_installment_template_id.id)
 
             if template.monthly_installment_duration > 0 and self.monthly_parking_installment_start_date:
                 name = "Monthly Parking Installment"
@@ -3391,7 +3401,8 @@ class SaleProposal(models.Model):
         self.ensure_one()
         if self.state != 'signed_client':
             raise ValidationError(_("Only contracts in 'Signed by Client' state can be terminated."))
-        terminate_reason = self.env['block.reason'].search([('blocked_from_termination', '=', True)], limit=1)
+        # sudo (#86): same block.reason configuration read as the reservation's hold actions.
+        terminate_reason = self.env['block.reason'].sudo().search([('blocked_from_termination', '=', True)], limit=1)
         if not terminate_reason:
             raise ValidationError(
                 _("No block reason is configured for 'Blocked from Termination'. Please configure one in Block Reasons."))
@@ -3401,7 +3412,10 @@ class SaleProposal(models.Model):
             'terminated_by': self.env.user.id,
         })
         if self.unit_id:
-            self.unit_id.write({
+            # sudo (#86): the contract owns this unit-status transition, same as the
+            # reservation's hold actions and the expiry cron. A salesperson terminating a
+            # contract does not need write access to the inventory model itself.
+            self.unit_id.sudo().write({
                 'unit_status': 'blocked',
                 'reason_id': terminate_reason.id,
             })

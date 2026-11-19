@@ -106,7 +106,9 @@ class DiscountRequest(models.Model):
                 'approved_by': self.env.user.id,
                 'approved_date': fields.Date.today(),
             })
-            record.unit_id.write({
+            # sudo (#86): approving a discount writes the discounted figures onto the unit.
+            # The approver holds the discount-approval group, not necessarily inventory write.
+            record.unit_id.sudo().write({
                 'total_price_unit_after_discount': record.price_after_discount,
                 'installment_years_after_discount': record.installment_years,
                 'down_payment_after_discount': record.down_payment,

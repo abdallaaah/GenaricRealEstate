@@ -79,11 +79,14 @@ class SaleRequest(models.Model):
                     status=dict(record.unit_id._fields['unit_status'].selection).get(record.unit_id.unit_status),
                 ))
 
-            record.unit_id.write({
+            # sudo (#86): accepting a sale request blocks the unit - the same unit-status
+            # transition the reservation and contract actions own, and the message_post below
+            # needs the same rights.
+            record.unit_id.sudo().write({
                 'reason_id': record.reason_id.id,
                 'unit_status': 'blocked',
             })
-            record.unit_id.message_post(
+            record.unit_id.sudo().message_post(
                 body=_("Blocked via Sale Request %(name)s — Reason: %(reason)s",
                        name=record.name, reason=record.reason_id.name),
                 message_type='comment',

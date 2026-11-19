@@ -755,7 +755,11 @@ class SaleContract(models.Model):
     def compute_payment_plan_id(self):
         for rec in self:
             if rec.unit_id:
-                rec.payment_plan_id = self.env['down.payment.increase'].search(
+                # sudo (#86): payment_plan_id is NOT stored, so unlike sale.proposal's
+                # down_payment_id (store=True, which Odoo gives compute_sudo=True for free)
+                # this compute runs as the acting user and raised AccessError for any
+                # salesperson. Measured in tests/test_86_cross_domain_access.py.
+                rec.payment_plan_id = self.env['down.payment.increase'].sudo().search(
                     [('unit_type', '=', rec.unit_id.unit_type)],
                     limit=1
                 )
@@ -960,14 +964,20 @@ class SaleContract(models.Model):
         })
 
         # Find the block reason marked for draft reservation (On Hold)
-        hold_reason = self.env['block.reason'].search([('for_draft_reservation', '=', True)], limit=1)
+        # sudo (#86): block.reason is inventory configuration; a salesperson putting a unit
+        # on hold has no reason to hold the inventory group. Proven broken before this fix.
+        hold_reason = self.env['block.reason'].sudo().search([('for_draft_reservation', '=', True)], limit=1)
 
         if not hold_reason:
             raise ValidationError(
                 _("No block reason is configured for 'On Hold'. Please configure one in Block Reasons."))
 
         # Block the unit with the hold reason
-        self.unit_id.write({
+        # sudo (#86): the reservation owns this unit-status transition - a salesperson may
+        # reserve a unit without holding write access to the inventory model itself. The cron
+        # path at the bottom of this file already sudoes exactly this write
+        # (_cron_check_expired_reservation), so this makes the interactive path agree with it.
+        self.unit_id.sudo().write({
             'unit_status': 'blocked',
             'reason_id': hold_reason.id
         })
@@ -990,14 +1000,19 @@ class SaleContract(models.Model):
         expire_hours = self.env['ir.config_parameter'].sudo().get_int('realestate.onhold_reservation_expiration_hours')
 
         # Find the block reason marked for initial reservation
-        initial_reason = self.env['block.reason'].search([('for_initial_reservation', '=', True)], limit=1)
+        # sudo (#86): same configuration read as action_hold_unit.
+        initial_reason = self.env['block.reason'].sudo().search([('for_initial_reservation', '=', True)], limit=1)
 
         if not initial_reason:
             raise ValidationError(
                 _("No block reason is configured for 'Initial Reservation'. Please configure one in Block Reasons."))
 
         # Block the unit with the initial reservation reason
-        self.unit_id.write({
+        # sudo (#86): the reservation owns this unit-status transition - a salesperson may
+        # reserve a unit without holding write access to the inventory model itself. The cron
+        # path at the bottom of this file already sudoes exactly this write
+        # (_cron_check_expired_reservation), so this makes the interactive path agree with it.
+        self.unit_id.sudo().write({
             'unit_status': 'blocked',
             'reason_id': initial_reason.id
         })
@@ -1047,7 +1062,7 @@ class SaleContract(models.Model):
             'state': 'reserved',
             'expiry_date': fields.Datetime.now() + relativedelta(hours=expire_hours)
         })
-        self.unit_id.unit_status = 'reserved'
+        self.unit_id.sudo().unit_status = 'reserved'
 
     def create_payment(self):
         """Create payment for bank transfer or cash AND allocate to Down Payment line"""
@@ -1152,7 +1167,7 @@ class SaleContract(models.Model):
 
             rec.state = next_state
             if next_state == 'reserved':
-                rec.unit_id.unit_status = 'reserved'
+                rec.unit_id.sudo().unit_status = 'reserved'
                 rec.reservation_date = fields.Date.today()
 
     def action_show_payment(self):
@@ -1335,7 +1350,7 @@ class SaleContract(models.Model):
             self._allocate_cheques_to_line(dp_line, Allocation)
         if contract_id:
             self.state = "contracted"
-            self.unit_id.unit_status = 'reserved'
+            self.unit_id.sudo().unit_status = 'reserved'
             self.contract_created = True
             if self.customer_new_ownership_ids:
                 self.customer_new_ownership_ids.write({'contract_id': contract_id.id})
@@ -1371,7 +1386,7 @@ class SaleContract(models.Model):
             [('state', '=', 'reserved'), ('contract_created', '=', False),
              ('reservation_end_date', '=', datetime.date.today())])
         for rec in reservations:
-            rec.unit_id.unit_status = 'available'
+            rec.unit_id.sudo().unit_status = 'available'
             rec.state = 'cancelled'
 
     def action_cancel(self):

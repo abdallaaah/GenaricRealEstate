@@ -28,7 +28,10 @@ class Eoi(models.Model):
     def _return_cheques_on_refund(self):
         """Return this EOI's outstanding cheques to the client."""
         res = super()._return_cheques_on_refund()
-        cheques = self.env['cheque.manage'].search([
+        # sudo (#86): returning an EOI's cheques is machinery on the refund path, not a user
+        # browsing cheques. cheque.manage is gated behind the cheque groups (2026-11-19), which
+        # a salesperson issuing a refund has no reason to hold.
+        cheques = self.env['cheque.manage'].sudo().search([
             ('eoi_id', '=', self.id), ('state', 'in', ['collect', 'register']),
         ])
         for cheque in cheques:

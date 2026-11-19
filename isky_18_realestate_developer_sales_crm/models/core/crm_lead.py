@@ -751,7 +751,7 @@ class CrmLead(models.Model):
                 if self.lost_reason_id and 'lost_reason_id' not in vals:
                     raise ValidationError("Reason to cancel is required")
                 self.cancellation_approver = self.env.user.partner_id.id
-                self.unit_id.unit_status = 'available'
+                self.unit_id.sudo().unit_status = 'available'
             if (self.type == 'opportunity' and not self.reopen_reason and 'reopen_reason' not in vals
                     and vals.get('stage_id') in [self.env.ref('isky_18_realestate_developer_sales_crm.stage_lead5').id]):
                 if not has_finance_group:
@@ -819,9 +819,9 @@ class CrmLead(models.Model):
 
     def get_unit_status(self):
         if self.interested_in == 'rent':
-            self.unit_id.unit_status = 'rented'
+            self.unit_id.sudo().unit_status = 'rented'
         elif  self.interested_in in ['buy','sell']:
-            self.unit_id.unit_status = 'sold'
+            self.unit_id.sudo().unit_status = 'sold'
 
     def _compute_is_sales_manager(self):
         for rec in self:
@@ -2344,7 +2344,7 @@ class CrmLead(models.Model):
             raise UserError(_("This unit is currently not available to be held."))
 
         self.unit_hold_start_date = fields.Datetime.now()
-        self.unit_id.unit_status = 'blocked'
+        self.unit_id.sudo().unit_status = 'blocked'
 
         formatted_date = format_datetime(self.env, self.unit_hold_start_date)
 

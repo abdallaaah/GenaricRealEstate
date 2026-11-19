@@ -25,7 +25,9 @@ class ResCompany(models.Model):
             for company in self:
                 if company.commission_basis == vals['commission_basis']:
                     continue
-                projects = self.env['realestate.project'].search([
+                # sudo (#86): the commission twin of res_company's installments guard - same
+                # shape, same reason.
+                projects = self.env['realestate.project'].sudo().search([
                     ('commission_basis_mode', '=', 'inherit'),
                     ('company_id', 'in', (company.id, False)),
                 ])

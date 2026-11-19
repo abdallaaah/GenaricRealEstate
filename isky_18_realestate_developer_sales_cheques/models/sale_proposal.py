@@ -104,7 +104,9 @@ class SaleProposal(models.Model):
     def _cheque_fund_entries(self, foreign_chq_snap, line_type):
         entries = super()._cheque_fund_entries(foreign_chq_snap, line_type)
 
-        foreign_cheques = self.env['cheque.manage'].browse(list(foreign_chq_snap.keys())).exists()
+        # sudo (#86): the allocation engine resolving cheques it was handed - machinery, not a
+        # user action, and it runs for any salesperson allocating a payment.
+        foreign_cheques = self.env['cheque.manage'].sudo().browse(list(foreign_chq_snap.keys())).exists()
         for c in foreign_cheques:
             pool = foreign_chq_snap.get(c.id, 0.0)
             if pool <= 0.0001:

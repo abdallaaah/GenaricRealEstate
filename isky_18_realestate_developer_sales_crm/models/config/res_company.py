@@ -38,7 +38,10 @@ class ResCompany(models.Model):
             for company in self:
                 if company.installments_enabled == vals['installments_enabled']:
                     continue
-                projects = self.env['realestate.project'].search([
+                # sudo (#86): an integrity guard that must read projects to decide whether to
+                # refuse the change. A Settings administrator has no reason to hold the
+                # inventory group, and raised AccessError toggling this switch.
+                projects = self.env['realestate.project'].sudo().search([
                     ('installments_mode', '=', 'inherit'),
                     ('company_id', 'in', (company.id, False)),
                 ])

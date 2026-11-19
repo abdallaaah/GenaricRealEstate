@@ -27,7 +27,10 @@ class ReportConstructionProgress(models.AbstractModel):
             domain.append(('project_id', '=', data['project_id']))
         if data.get('building_ids'):
             domain.append(('building_id', 'in', data['building_ids']))
-        return self.env['real.estate.unit'].search(domain)
+        # sudo (#86): a progress engineer runs this report and holds the construction groups,
+        # not the inventory ones - but the report cannot be rendered without the units it
+        # reports on. Reading master data to render a report the user is entitled to run.
+        return self.env['real.estate.unit'].sudo().search(domain)
 
     @staticmethod
     def _weighted(units):
@@ -120,9 +123,10 @@ class ReportConstructionProgress(models.AbstractModel):
 
         filters = []
         if data.get('project_id'):
-            filters.append(self.env['realestate.project'].browse(data['project_id']).display_name)
+            # sudo (#86): the project and building names in the report header, same reason.
+            filters.append(self.env['realestate.project'].sudo().browse(data['project_id']).display_name)
         if data.get('building_ids'):
-            filters.append(', '.join(self.env['real.estate.building'].browse(data['building_ids']).mapped('system_code')))
+            filters.append(', '.join(self.env['real.estate.building'].sudo().browse(data['building_ids']).mapped('system_code')))
 
         return {
             'doc_ids': docids,
