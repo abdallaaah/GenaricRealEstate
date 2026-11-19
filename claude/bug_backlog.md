@@ -609,8 +609,11 @@ survives, so even their subjects are unknown.
     groupless row ("grants to everyone"); renamed to
     `test_no_acl_row_is_groupless_with_an_empty_domain`, same assertion, v20's reason.
 
-86. **OPEN — 35 remaining non-sudo reads of the 44 B13-gated models; unknown how many are on an
-    ordinary user's path.** A repo-wide sweep on 2026-11-18 found 37 direct
+86. **OPEN — non-sudo reads of group-gated models. Re-measured 2026-11-19: 16 CROSS-DOMAIN
+    sites are the actual risk, not the flat 65.** To be clear about what this is NOT: the groups
+    themselves are applied and verified green - that was B13. This item is about *call sites*
+    that read a gated model without `sudo()`, which raise `AccessError` for a user who does not
+    hold that model's group. A repo-wide sweep on 2026-11-18 found 37 direct
     `self.env['<gated model>'].search/browse(...)` calls with no `sudo()` across the isky_18
     modules. Two were proven broken by the test suite and fixed (see the decisions log,
     "the two ACL consequences #83 uncovered"); the other 35 are unverified either way.
@@ -620,13 +623,35 @@ survives, so even their subjects are unknown.
     rows grant nothing, and the two-layer conversion put real groups on them - so any of these
     35 sites reached by a user who does not hold the relevant group now raises `AccessError`.
 
-    Most are probably fine (inventory code read by users who hold the inventory group), which is
-    exactly why they must not be blanket-sudo'd: that would hide real permission questions. The
-    densest files are `unit_inventory/models/core/real_estate_unit.py` (11 sites),
-    `sales_crm/models/core/sale_proposal.py` (4) and `sale_reservation.py` (3, one now fixed),
-    plus `construction/report/progress_report.py` (4). The cheapest way to find the real ones is
-    more flow tests under `with_user(...)` for each persona, not another source sweep - the ACL
-    test proves per-group permissions and by construction cannot catch this class.
+    **Re-measured 2026-11-19, split by whether the reader already holds the group:**
+
+    | | sites | risk |
+    |---|---|---|
+    | same-domain (inventory code reading inventory models, etc.) | 45 | low - the reader holds the group by construction |
+    | in test files | 4 | none - not product paths |
+    | **cross-domain** | **16** | **this is the item** |
+
+    The flat count grew from 37 to 65 because gating the cheque models on 2026-11-19 pulled every
+    non-sudo read of them into the same class - roughly 21 sites, so **that migration widened
+    this item**. But only 4 of those are cross-domain, and the sharpened figure is what matters.
+
+    The 16: sales → inventory (7), sales → cheque (4), sales → commission (2),
+    construction → inventory (2), commission → inventory (1). Both consequences already proven
+    broken and fixed (`_get_default_maintenance_template`, `_commission_build`) were
+    cross-domain, which is what makes this the right cut.
+
+    **One of the 16 is a near-certain live defect, same shape as the proven one:**
+    `sales_crm/models/core/sale_proposal.py:2778`,
+    `action_calculate_parking_installment` → `self.env['maintenance.template'].browse(...)` and
+    then reads `monthly_installment_duration` off it. `maintenance.template` is behind
+    `real_state_project_user_group`; the already-fixed sibling in `sale_reservation.py:264` read
+    the *same model* and raised `AccessError` for a salesperson without the inventory group. This
+    one fires when a salesperson presses Calculate Parking Installment.
+
+    Still must not be blanket-sudo'd: that hides real permission questions. The cheapest way to
+    confirm each is a flow test under `with_user(...)` per persona, not another source sweep -
+    `test_acl_v20_two_layer.py` proves per-group permissions and by construction cannot catch
+    this class.
 
 87. **v18 BUG, FIXED ON v20 AS A SIDE EFFECT OF #84; CLIENT AUDIT TOOL READY 2026-11-18 — three Boolean settings could not be turned
     off.** On v18, `ir.config_parameter.get_param` returned the stored **string**, so a setting
