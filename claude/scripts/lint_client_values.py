@@ -23,10 +23,12 @@ import re
 import sys
 
 ISKY_PREFIX = 'isky_'
+# The cheque module used to be listed here as `arkzayed_18_gt_cheque_management`. It was
+# migrated, renamed to isky_cheque_management and brought in scope on 2026-11-19, so it is no
+# longer legacy and its references to its OWN records are not couplings.
 LEGACY_MODULES = (
     'arkzayed_18_realestate_development',
     'arkzayed_18_realestate_developer_crm',
-    'arkzayed_18_gt_cheque_management',
 )
 CLIENT_WORDS = re.compile(r'\b(gis|oaya)\b|_gis_|_oaya_|\bis_gis|\bis_oaya', re.IGNORECASE)
 # A migration has to name what it converts, so the two files holding the old key maps may mention
@@ -44,7 +46,10 @@ LEGACY_RECORD_REF = re.compile(
 # into the source this check must still see its key, rather than silently stop covering it.
 PARAM_KEY = re.compile(
     r"""(?:config_parameter\s*=\s*|(?:get|set)_(?:param|bool|int|float|str)\(\s*)['"]([A-Za-z0-9_.]+)['"]""")
-GENERIC_PREFIX = 'realestate.'
+# The rule is "no CLIENT-prefixed keys". Two product namespaces are generic: `realestate.` for
+# the real-estate layers, and `cheque.` for the generic cheque module, whose keys moved off the
+# client-named prefix on 2026-11-19 (backlog #33).
+GENERIC_PREFIXES = ('realestate.', 'cheque.')
 
 # Every surviving reference from an isky module into a legacy one, with its owner. Each is a
 # *record* a legacy module defines; removing it means moving that record, which is Phase 3c's job
@@ -71,11 +76,10 @@ ALLOWLIST = {
     'isky_18_realestate_developer_sales_crm/models/config/res_config_settings_crm.py': 2,
     # --- server actions behind a one-off data-migration helper (backlog #31: delete it).
     'isky_18_realestate_developer_sales_crm/models/core/payment_allocation.py': 2,
-    # --- the legacy cheque module's own records: the journal key its settings page writes
+    # --- the cheque module's records. The journal-key entries that used to sit here are gone:
+    # the key is `cheque.journal_id` now and the module is in scope, so there is nothing legacy
+    # left to allow (backlog #33, closed 2026-11-19).
     #     (open question 12.3 / backlog #29) and one group reference.
-    'isky_18_realestate_developer_sales_cheques/models/sale_proposal.py': 1,
-    'isky_18_realestate_developer_sales_cheques/models/installment_lines.py': 1,
-    'isky_18_realestate_developer_sales_cheques/models/maintenance_installment_lines.py': 1,
     'isky_18_realestate_developer_sales_cheques/models/cheque_manage.py': 1,
     # --- two approval groups the monolith owns; the buttons are hidden without it (backlog #21).
     'isky_18_realestate_developer_accounting/views/account_payment_views.xml': 2,
@@ -110,9 +114,8 @@ def main():
                 for key in PARAM_KEY.findall(line):
                     if '.' not in key:
                         continue
-                    if key.startswith(GENERIC_PREFIX):
+                    if key.startswith(GENERIC_PREFIXES):
                         continue
-                    if key.startswith('arkzayed_18_gt_cheque_management.'):
                         continue      # 12.3 / #29: written by the legacy module's own page
                     if key.split('.')[0] in ('web', 'base', 'mail'):
                         continue      # core keys we only read

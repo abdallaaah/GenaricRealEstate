@@ -23,6 +23,13 @@ USER_GROUPS = [
     'isky_18_realestate_developer_unit_inventory.real_state_project_user_group',
     'isky_18_realestate_developer_construction.group_progress_engineer',
     'isky_18_realestate_developer_sales_crm.commission_user_group',
+    # Added 2026-11-19 with the cheque module's migration. account.group_account_invoice comes
+    # FIRST on purpose and group_cheque_user is NOT listed: the cheque module makes the
+    # accounting group imply it, so holding only the accounting group must be enough to both
+    # reach the menus (they hang off account.menu_finance) and read the cheque models. If that
+    # implication is ever dropped, the sweep loses the cheque menus and says so - which is the
+    # check B13's third consequence showed was missing.
+    'account.group_account_invoice',
 ]
 
 groups = [env.ref('base.group_user').id]
