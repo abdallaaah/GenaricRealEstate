@@ -1,0 +1,553 @@
+### RUN_ID=20261119-025129-68570
+### START=2026-11-19 02:51:29 EET
+### DB=chq_modea2
+### ARGS=shell < b13_ui_sweep.py (menu + action sweep as a User-group user)
+2026-11-19 00:51:30,639 68575 WARNING ? odoo.tools.config: option without_demo: since 19.0, invalid boolean value: 'all', assume True
+2026-11-19 00:51:32,562 68575 WARNING chq_modea2 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_contact_customization', defaulting to LGPL-3
+2026-11-19 00:51:32,675 68575 WARNING chq_modea2 odoo.addons.attachment_indexation.models.ir_attachment: Attachment indexation of PDF documents is unavailable because the 'pdfminer.six' Python library cannot be found on the system. You may install it from https://pypi.org/project/pdfminer.six/ (e.g. `pip3 install pdfminer.six`)
+2026-11-19 00:51:33,285 68575 WARNING chq_modea2 odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered
+2026-11-19 00:51:33,390 68575 WARNING chq_modea2 odoo.addons.ai.utils.custom_markdown: The library 'markdown2' is missing, cannot render markdown elements.
+2026-11-19 00:51:33,744 68575 WARNING chq_modea2 odoo.tools.translate: no translation language detected, skipping translation <frame at 0x7fae49c83920, file '/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py', line 1046, code RealEstateUnit>
+Stack (most recent call last):
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 136, in shell
+    registry = Registry(dbname)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 111, in __new__
+    return cls.new(db_name)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 239, in new
+    contextvars.Context().run(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 449, in load_modules
+    load_module_graph(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 173, in load_module_graph
+    load_openerp_module(package.name)
+  File "/opt/odoo/odoo20/odoo/modules/module.py", line 541, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/__init__.py", line 3, in <module>
+    from . import core
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/__init__.py", line 8, in <module>
+    from . import real_estate_unit
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 27, in <module>
+    class RealEstateUnit(models.Model):
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 1046, in RealEstateUnit
+    ('monthly_installment', 1, _("Monthly")),
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1141, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1130, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1123, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-11-19 00:51:33,746 68575 WARNING chq_modea2 odoo.tools.translate: no translation language detected, skipping translation <frame at 0x7fae49c83920, file '/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py', line 1047, code RealEstateUnit>
+Stack (most recent call last):
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 136, in shell
+    registry = Registry(dbname)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 111, in __new__
+    return cls.new(db_name)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 239, in new
+    contextvars.Context().run(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 449, in load_modules
+    load_module_graph(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 173, in load_module_graph
+    load_openerp_module(package.name)
+  File "/opt/odoo/odoo20/odoo/modules/module.py", line 541, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/__init__.py", line 3, in <module>
+    from . import core
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/__init__.py", line 8, in <module>
+    from . import real_estate_unit
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 27, in <module>
+    class RealEstateUnit(models.Model):
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 1047, in RealEstateUnit
+    ('quarterly_installment', 3, _("Quarterly")),
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1141, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1130, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1123, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-11-19 00:51:33,748 68575 WARNING chq_modea2 odoo.tools.translate: no translation language detected, skipping translation <frame at 0x7fae49c83920, file '/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py', line 1048, code RealEstateUnit>
+Stack (most recent call last):
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 136, in shell
+    registry = Registry(dbname)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 111, in __new__
+    return cls.new(db_name)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 239, in new
+    contextvars.Context().run(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 449, in load_modules
+    load_module_graph(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 173, in load_module_graph
+    load_openerp_module(package.name)
+  File "/opt/odoo/odoo20/odoo/modules/module.py", line 541, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/__init__.py", line 3, in <module>
+    from . import core
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/__init__.py", line 8, in <module>
+    from . import real_estate_unit
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 27, in <module>
+    class RealEstateUnit(models.Model):
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 1048, in RealEstateUnit
+    ('semi_annual_installment', 6, _("Semi Annual")),
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1141, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1130, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1123, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-11-19 00:51:33,750 68575 WARNING chq_modea2 odoo.tools.translate: no translation language detected, skipping translation <frame at 0x7fae49c83920, file '/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py', line 1049, code RealEstateUnit>
+Stack (most recent call last):
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 136, in shell
+    registry = Registry(dbname)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 111, in __new__
+    return cls.new(db_name)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 239, in new
+    contextvars.Context().run(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 449, in load_modules
+    load_module_graph(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 173, in load_module_graph
+    load_openerp_module(package.name)
+  File "/opt/odoo/odoo20/odoo/modules/module.py", line 541, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/__init__.py", line 3, in <module>
+    from . import core
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/__init__.py", line 8, in <module>
+    from . import real_estate_unit
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 27, in <module>
+    class RealEstateUnit(models.Model):
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_unit_inventory/models/core/real_estate_unit.py", line 1049, in RealEstateUnit
+    ('annual_installment', 12, _("Annual")),
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1141, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1130, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/opt/odoo/odoo20/odoo/tools/translate.py", line 1123, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-11-19 00:51:33,761 68575 WARNING chq_modea2 odoo.registry: The model realestate.project.type has no _description
+2026-11-19 00:51:33,761 68575 WARNING chq_modea2 odoo.registry: The model real.estate.project.phase has no _description
+2026-11-19 00:51:33,762 68575 WARNING chq_modea2 odoo.registry: The model unit.design has no _description
+2026-11-19 00:51:33,763 68575 WARNING chq_modea2 odoo.registry: The model parking.template has no _description
+2026-11-19 00:51:33,764 68575 WARNING chq_modea2 odoo.registry: The model premiums.premiums has no _description
+2026-11-19 00:51:33,764 68575 WARNING chq_modea2 odoo.registry: The model price.plan.line has no _description
+2026-11-19 00:51:33,765 68575 WARNING chq_modea2 odoo.registry: The model real.estate.facility has no _description
+2026-11-19 00:51:33,765 68575 WARNING chq_modea2 odoo.registry: The model real.estate.feature has no _description
+2026-11-19 00:51:33,765 68575 WARNING chq_modea2 odoo.registry: The model real.estate.nearby.connectivity has no _description
+2026-11-19 00:51:33,766 68575 WARNING chq_modea2 odoo.registry: The model developer.project has no _description
+2026-11-19 00:51:33,767 68575 WARNING chq_modea2 odoo.registry: The model neighborhood.neighborhood has no _description
+2026-11-19 00:51:33,767 68575 WARNING chq_modea2 odoo.registry: The model res.country.city has no _description
+2026-11-19 00:51:33,772 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:33,779 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:33,813 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:33,852 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,222 68575 WARNING chq_modea2 odoo.addons.documents.controllers.documents: markdown2 is not installed, markdown won't be rendered
+2026-11-19 00:51:34,238 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,311 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,313 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,316 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,318 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,323 68575 WARNING chq_modea2 odoo.registry: The model realestate.project.type has no _description
+2026-11-19 00:51:34,323 68575 WARNING chq_modea2 odoo.registry: The model real.estate.project.phase has no _description
+2026-11-19 00:51:34,323 68575 WARNING chq_modea2 odoo.registry: The model unit.design has no _description
+2026-11-19 00:51:34,323 68575 WARNING chq_modea2 odoo.registry: The model parking.template has no _description
+2026-11-19 00:51:34,323 68575 WARNING chq_modea2 odoo.registry: The model premiums.premiums has no _description
+2026-11-19 00:51:34,324 68575 WARNING chq_modea2 odoo.registry: The model price.plan.line has no _description
+2026-11-19 00:51:34,324 68575 WARNING chq_modea2 odoo.registry: The model real.estate.facility has no _description
+2026-11-19 00:51:34,324 68575 WARNING chq_modea2 odoo.registry: The model real.estate.feature has no _description
+2026-11-19 00:51:34,324 68575 WARNING chq_modea2 odoo.registry: The model real.estate.nearby.connectivity has no _description
+2026-11-19 00:51:34,324 68575 WARNING chq_modea2 odoo.registry: The model developer.project has no _description
+2026-11-19 00:51:34,324 68575 WARNING chq_modea2 odoo.registry: The model neighborhood.neighborhood has no _description
+2026-11-19 00:51:34,325 68575 WARNING chq_modea2 odoo.registry: The model res.country.city has no _description
+2026-11-19 00:51:34,325 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,523 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,525 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,528 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,531 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,535 68575 WARNING chq_modea2 odoo.registry: The model realestate.project.type has no _description
+2026-11-19 00:51:34,536 68575 WARNING chq_modea2 odoo.registry: The model real.estate.project.phase has no _description
+2026-11-19 00:51:34,536 68575 WARNING chq_modea2 odoo.registry: The model unit.design has no _description
+2026-11-19 00:51:34,536 68575 WARNING chq_modea2 odoo.registry: The model parking.template has no _description
+2026-11-19 00:51:34,537 68575 WARNING chq_modea2 odoo.registry: The model premiums.premiums has no _description
+2026-11-19 00:51:34,537 68575 WARNING chq_modea2 odoo.registry: The model price.plan.line has no _description
+2026-11-19 00:51:34,537 68575 WARNING chq_modea2 odoo.registry: The model real.estate.facility has no _description
+2026-11-19 00:51:34,537 68575 WARNING chq_modea2 odoo.registry: The model real.estate.feature has no _description
+2026-11-19 00:51:34,538 68575 WARNING chq_modea2 odoo.registry: The model real.estate.nearby.connectivity has no _description
+2026-11-19 00:51:34,538 68575 WARNING chq_modea2 odoo.registry: The model developer.project has no _description
+2026-11-19 00:51:34,538 68575 WARNING chq_modea2 odoo.registry: The model neighborhood.neighborhood has no _description
+2026-11-19 00:51:34,538 68575 WARNING chq_modea2 odoo.registry: The model res.country.city has no _description
+2026-11-19 00:51:34,539 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,557 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,559 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,562 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,565 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,570 68575 WARNING chq_modea2 odoo.registry: The model realestate.project.type has no _description
+2026-11-19 00:51:34,570 68575 WARNING chq_modea2 odoo.registry: The model real.estate.project.phase has no _description
+2026-11-19 00:51:34,570 68575 WARNING chq_modea2 odoo.registry: The model unit.design has no _description
+2026-11-19 00:51:34,570 68575 WARNING chq_modea2 odoo.registry: The model parking.template has no _description
+2026-11-19 00:51:34,571 68575 WARNING chq_modea2 odoo.registry: The model premiums.premiums has no _description
+2026-11-19 00:51:34,571 68575 WARNING chq_modea2 odoo.registry: The model price.plan.line has no _description
+2026-11-19 00:51:34,571 68575 WARNING chq_modea2 odoo.registry: The model real.estate.facility has no _description
+2026-11-19 00:51:34,571 68575 WARNING chq_modea2 odoo.registry: The model real.estate.feature has no _description
+2026-11-19 00:51:34,571 68575 WARNING chq_modea2 odoo.registry: The model real.estate.nearby.connectivity has no _description
+2026-11-19 00:51:34,571 68575 WARNING chq_modea2 odoo.registry: The model developer.project has no _description
+2026-11-19 00:51:34,572 68575 WARNING chq_modea2 odoo.registry: The model neighborhood.neighborhood has no _description
+2026-11-19 00:51:34,572 68575 WARNING chq_modea2 odoo.registry: The model res.country.city has no _description
+2026-11-19 00:51:34,572 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,774 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,777 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,781 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,785 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,791 68575 WARNING chq_modea2 odoo.registry: The model realestate.project.type has no _description
+2026-11-19 00:51:34,791 68575 WARNING chq_modea2 odoo.registry: The model real.estate.project.phase has no _description
+2026-11-19 00:51:34,791 68575 WARNING chq_modea2 odoo.registry: The model unit.design has no _description
+2026-11-19 00:51:34,792 68575 WARNING chq_modea2 odoo.registry: The model parking.template has no _description
+2026-11-19 00:51:34,792 68575 WARNING chq_modea2 odoo.registry: The model premiums.premiums has no _description
+2026-11-19 00:51:34,792 68575 WARNING chq_modea2 odoo.registry: The model price.plan.line has no _description
+2026-11-19 00:51:34,793 68575 WARNING chq_modea2 odoo.registry: The model real.estate.facility has no _description
+2026-11-19 00:51:34,793 68575 WARNING chq_modea2 odoo.registry: The model real.estate.feature has no _description
+2026-11-19 00:51:34,793 68575 WARNING chq_modea2 odoo.registry: The model real.estate.nearby.connectivity has no _description
+2026-11-19 00:51:34,793 68575 WARNING chq_modea2 odoo.registry: The model developer.project has no _description
+2026-11-19 00:51:34,793 68575 WARNING chq_modea2 odoo.registry: The model neighborhood.neighborhood has no _description
+2026-11-19 00:51:34,794 68575 WARNING chq_modea2 odoo.registry: The model res.country.city has no _description
+2026-11-19 00:51:34,795 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:34,855 68575 WARNING chq_modea2 odoo.registry: The model capex.cost.lines has no _description
+2026-11-19 00:51:34,856 68575 WARNING chq_modea2 odoo.registry: The model capex.scope has no _description
+2026-11-19 00:51:34,878 68575 WARNING chq_modea2 odoo.registry: The model cheque.portfolio has no _description
+2026-11-19 00:51:34,879 68575 WARNING chq_modea2 odoo.registry: The model cheque.wizard has no _description
+2026-11-19 00:51:34,879 68575 WARNING chq_modea2 odoo.registry: The model cheque.transfer.wizard has no _description
+2026-11-19 00:51:34,880 68575 WARNING chq_modea2 odoo.registry: The model cheque.outgoing.wizard has no _description
+2026-11-19 00:51:34,880 68575 WARNING chq_modea2 odoo.registry: The model incoming.cheque.report_saleproforma has no _description
+2026-11-19 00:51:34,881 68575 WARNING chq_modea2 odoo.registry: The model outgoing.cheque.report_saleproforma has no _description
+2026-11-19 00:51:34,881 68575 WARNING chq_modea2 odoo.registry: The model cheque.report.wizard has no _description
+2026-11-19 00:51:35,143 68575 WARNING chq_modea2 odoo.registry: The model blocked.unit.reason has no _description
+2026-11-19 00:51:36,083 68575 WARNING chq_modea2 py.warnings: /opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_sales_crm/controllers/main.py:19: DeprecationWarning: Since 19.0, @route(type='json') is a deprecated alias to @route(type='jsonrpc')
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 136, in shell
+    registry = Registry(dbname)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 111, in __new__
+    return cls.new(db_name)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 239, in new
+    contextvars.Context().run(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 449, in load_modules
+    load_module_graph(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 173, in load_module_graph
+    load_openerp_module(package.name)
+  File "/opt/odoo/odoo20/odoo/modules/module.py", line 541, in load_openerp_module
+    __import__(qualname)
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_sales_crm/__init__.py", line 3, in <module>
+    from . import controllers
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_sales_crm/controllers/__init__.py", line 1, in <module>
+    from . import main
+  File "/opt/odoo/odoo20/custom/developer/isky_18_realestate_developer_sales_crm/controllers/main.py", line 19, in <module>
+    class CustomWebsiteAccount(WebsiteAccount):
+
+2026-11-19 00:51:36,096 68575 WARNING chq_modea2 odoo.registry: The model broker.team has no _description
+2026-11-19 00:51:36,097 68575 WARNING chq_modea2 odoo.registry: The model broker.team.member has no _description
+2026-11-19 00:51:36,098 68575 WARNING chq_modea2 odoo.registry: The model broker.contract has no _description
+2026-11-19 00:51:36,098 68575 WARNING chq_modea2 odoo.registry: The model broker.contract.line has no _description
+2026-11-19 00:51:36,104 68575 WARNING chq_modea2 odoo.registry: The model eoi.eoi has no _description
+2026-11-19 00:51:36,105 68575 WARNING chq_modea2 odoo.registry: The model real.estate.sale.reservation has no _description
+2026-11-19 00:51:36,105 68575 WARNING chq_modea2 odoo.registry: The model reservation.payment has no _description
+2026-11-19 00:51:36,106 68575 WARNING chq_modea2 odoo.registry: The model customer.ownership has no _description
+2026-11-19 00:51:36,109 68575 WARNING chq_modea2 odoo.registry: The model revenue.share2 has no _description
+2026-11-19 00:51:36,111 68575 WARNING chq_modea2 odoo.registry: The model counter.counter has no _description
+2026-11-19 00:51:36,111 68575 WARNING chq_modea2 odoo.registry: The model gas.counter has no _description
+2026-11-19 00:51:36,112 68575 WARNING chq_modea2 odoo.registry: The model water.counter has no _description
+2026-11-19 00:51:36,113 68575 WARNING chq_modea2 odoo.registry: The model landline.counter has no _description
+2026-11-19 00:51:36,114 68575 WARNING chq_modea2 odoo.registry: The model internet has no _description
+2026-11-19 00:51:36,114 68575 WARNING chq_modea2 odoo.registry: The model attachment.type has no _description
+2026-11-19 00:51:36,115 68575 WARNING chq_modea2 odoo.registry: The model attachment.type.line has no _description
+2026-11-19 00:51:36,116 68575 WARNING chq_modea2 odoo.registry: The model project.sale.phase has no _description
+2026-11-19 00:51:36,117 68575 WARNING chq_modea2 odoo.registry: The model commission.commission has no _description
+2026-11-19 00:51:36,119 68575 WARNING chq_modea2 odoo.registry: The model user.notification has no _description
+2026-11-19 00:51:36,119 68575 WARNING chq_modea2 odoo.registry: The model partner.notification.rel has no _description
+2026-11-19 00:51:36,162 68575 WARNING chq_modea2 odoo.registry: The model eoi.eoi has no _description
+2026-11-19 00:51:36,163 68575 WARNING chq_modea2 odoo.registry: The model real.estate.sale.reservation has no _description
+2026-11-19 00:51:36,166 68575 WARNING chq_modea2 odoo.registry: The model developer.project has no _description
+2026-11-19 00:51:36,207 68575 WARNING chq_modea2 odoo.registry: The model eoi.eoi has no _description
+2026-11-19 00:51:36,208 68575 WARNING chq_modea2 odoo.registry: The model real.estate.sale.reservation has no _description
+2026-11-19 00:51:36,209 68575 WARNING chq_modea2 odoo.registry: The model reservation.payment has no _description
+2026-11-19 00:51:37,059 68575 WARNING chq_modea2 odoo.fields: account.payment.state: selection=(('draft', 'Draft'), ('to_check', 'To Check'), ('cfo_approved', 'CFO Approved'), ('deputy_cfo_approved', 'Deputy CEO Approved'), ('in_process', 'In Process'), ('paid', 'Paid'), ('canceled', 'Cancelled')) overrides existing selection; use selection_add instead
+2026-11-19 00:51:37,122 68575 WARNING chq_modea2 odoo.fields: crm.lead.priority: selection=(('', ''), ('0', 'Very Low'), ('1', 'Not Interested'), ('2', 'Hesitate'), ('3', 'Hot')) overrides existing selection; use selection_add instead
+2026-11-19 00:51:37,125 68575 WARNING chq_modea2 odoo.fields: crm.lead.unit_type: selection=(('retail', 'Retail'), ('office', 'Admin'), ('medical', 'Medical'), ('residential', 'Residential'), ('entertainment', 'Entertainment'), ('industrial', 'Industrial'), ('parking', 'Parking'), ('gate', 'Gate'), ('storage', 'Storage'), ('public_area', 'Public Area'), ('roof', 'Roof')) overrides existing selection; use selection_add instead
+2026-11-19 00:51:37,675 68575 WARNING chq_modea2 py.warnings: /opt/odoo/odoo20/odoo/orm/fields.py:576: UserWarning: Property crm.lead.user_id.required should be a boolean (1).
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 136, in shell
+    registry = Registry(dbname)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 111, in __new__
+    return cls.new(db_name)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 239, in new
+    contextvars.Context().run(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 473, in load_modules
+    registry._setup_models__(cr)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 575, in _setup_models__
+    model_classes.setup_model_classes(env)
+  File "/opt/odoo/odoo20/odoo/orm/model_classes.py", line 343, in setup_model_classes
+    _setup_fields(model_cls, env)
+  File "/opt/odoo/odoo20/odoo/orm/model_classes.py", line 550, in _setup_fields
+    field.setup(model)
+  File "/opt/odoo/odoo20/odoo/orm/fields.py", line 576, in setup
+    warnings.warn(f'Property {self}.required should be a boolean ({self.required}).', stacklevel=1)
+
+2026-11-19 00:51:37,679 68575 WARNING chq_modea2 py.warnings: /opt/odoo/odoo20/odoo/orm/fields.py:579: UserWarning: Property crm.lead.ninja_count.readonly should be a boolean (1).
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 136, in shell
+    registry = Registry(dbname)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 111, in __new__
+    return cls.new(db_name)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 239, in new
+    contextvars.Context().run(
+  File "/opt/odoo/odoo20/odoo/modules/loading.py", line 473, in load_modules
+    registry._setup_models__(cr)
+  File "/opt/odoo/odoo20/odoo/tools/func.py", line 67, in locked
+    return func(inst, *args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 575, in _setup_models__
+    model_classes.setup_model_classes(env)
+  File "/opt/odoo/odoo20/odoo/orm/model_classes.py", line 343, in setup_model_classes
+    _setup_fields(model_cls, env)
+  File "/opt/odoo/odoo20/odoo/orm/model_classes.py", line 550, in _setup_fields
+    field.setup(model)
+  File "/opt/odoo/odoo20/odoo/orm/fields.py", line 579, in setup
+    warnings.warn(f'Property {self}.readonly should be a boolean ({self.readonly}).', stacklevel=1)
+
+2026-11-19 00:51:37,752 68575 WARNING chq_modea2 odoo.fields: Field cheque.manage.move_line_ids: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,793 68575 WARNING chq_modea2 odoo.fields: Field broker.team.broker_id: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,793 68575 WARNING chq_modea2 odoo.fields: Field broker.team.line_ids: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,795 68575 WARNING chq_modea2 odoo.fields: Field broker.contract.line.start_date: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,795 68575 WARNING chq_modea2 odoo.fields: Field broker.contract.line.end_date: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,796 68575 WARNING chq_modea2 odoo.fields: Field broker.contract.line.commission: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,808 68575 WARNING chq_modea2 odoo.fields: Field sale.proposal.residential_type: unknown parameter 'readlonly', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,811 68575 WARNING chq_modea2 odoo.fields: Field sale.proposal.lg_required: unknown parameter 'deafult', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,827 68575 WARNING chq_modea2 odoo.fields: Field broker.unit.seller_client_name: unknown parameter 'domain', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,828 68575 WARNING chq_modea2 odoo.fields: Field broker.unit.built_up_area: unknown parameter 'requied', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,834 68575 WARNING chq_modea2 odoo.fields: Field realestate.commission.achievement.sales_volume: unknown parameter 'group_operator', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:37,834 68575 WARNING chq_modea2 odoo.fields: Field realestate.commission.achievement.commission_percentage: unknown parameter 'group_operator', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
+2026-11-19 00:51:38,417 68575 WARNING chq_modea2 py.warnings: /opt/odoo/odoo20/odoo/orm/registry.py:626: UserWarning: sale.proposal: inconsistent 'compute_sudo' for computed fields booking_amount, booking_amount_words. Either set 'compute_sudo' to the same value on all those fields, or use distinct compute methods for sudoed and non-sudoed fields.
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 139, in shell
+    ctx = api.Environment(cr, uid, {})['res.users'].context_get()
+  File "/opt/odoo/odoo20/odoo/orm/cache.py", line 86, in lookup
+    return self.lookup(*args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/cache.py", line 176, in lookup
+    value = self.method(*args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/addons/base/models/res_users.py", line 796, in context_get
+    context = self.env.user.read(['lang', 'tz'], load=False)[0]
+  File "/opt/odoo/odoo20/odoo/orm/models.py", line 2818, in read
+    self._origin.fetch(fields)
+  File "/opt/odoo/odoo20/odoo/orm/models.py", line 3152, in fetch
+    fetched.mapped(field_name)
+  File "/opt/odoo/odoo20/odoo/orm/models.py", line 5647, in mapped
+    return [getter(record) for record in records]
+  File "/opt/odoo/odoo20/odoo/orm/fields.py", line 1924, in __get__
+    self.compute_value(recs)
+  File "/opt/odoo/odoo20/odoo/orm/fields.py", line 2089, in compute_value
+    fields = records.pool.field_computed[self]
+  File "/usr/lib/python3.12/functools.py", line 995, in __get__
+    val = self.func(instance)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 626, in field_computed
+    warnings.warn(
+
+2026-11-19 00:51:38,418 68575 WARNING chq_modea2 py.warnings: /opt/odoo/odoo20/odoo/orm/registry.py:643: UserWarning: sale.proposal: inconsistent 'store' for computed fields, accessing booking_amount may recompute and update booking_amount_words. Use distinct compute methods for stored and non-stored fields.
+  File "/opt/odoo/odoo20/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/opt/odoo/odoo20/odoo/cli/command.py", line 139, in main
+    command().run(args)
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 161, in run
+    self.shell(dbnames[0])
+  File "/opt/odoo/odoo20/odoo/cli/shell.py", line 139, in shell
+    ctx = api.Environment(cr, uid, {})['res.users'].context_get()
+  File "/opt/odoo/odoo20/odoo/orm/cache.py", line 86, in lookup
+    return self.lookup(*args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/orm/cache.py", line 176, in lookup
+    value = self.method(*args, **kwargs)
+  File "/opt/odoo/odoo20/odoo/addons/base/models/res_users.py", line 796, in context_get
+    context = self.env.user.read(['lang', 'tz'], load=False)[0]
+  File "/opt/odoo/odoo20/odoo/orm/models.py", line 2818, in read
+    self._origin.fetch(fields)
+  File "/opt/odoo/odoo20/odoo/orm/models.py", line 3152, in fetch
+    fetched.mapped(field_name)
+  File "/opt/odoo/odoo20/odoo/orm/models.py", line 5647, in mapped
+    return [getter(record) for record in records]
+  File "/opt/odoo/odoo20/odoo/orm/fields.py", line 1924, in __get__
+    self.compute_value(recs)
+  File "/opt/odoo/odoo20/odoo/orm/fields.py", line 2089, in compute_value
+    fields = records.pool.field_computed[self]
+  File "/usr/lib/python3.12/functools.py", line 995, in __get__
+    val = self.func(instance)
+  File "/opt/odoo/odoo20/odoo/orm/registry.py", line 643, in field_computed
+    warnings.warn(
+
+user b13_ui_user with 5 group(s)
+menus visible to the user: 169
+window actions opened as the user: 112
+FAILURES: none
+res.config.settings as an admin (default_get + create): OK
+### END=2026-11-19 02:51:52 EET
+### EXIT=0
