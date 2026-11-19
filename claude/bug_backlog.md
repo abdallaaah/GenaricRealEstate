@@ -267,7 +267,7 @@ NEEDS-REVIEW: any fix that touches legacy-owned files or changes behavior, not o
     `account_reports` omission Phase 2 found in the L1 bridge (#7). Fixed in Phase 4 by
     declaring `sale_commission`. The module now installs and its 13 tests pass.
 
-44. **RELEASE BLOCKER - no opportunity can be created in an L2-only database.**
+44. **CLOSED 2026-11-19 (was RELEASE BLOCKER) - no opportunity could be created in an L2-only database.**
     `crm.lead` has nine approval-status fields (`eoi_`/`contract_`/`reservation_` x
     `manager`/`financial`/`operations`), each defaulting to `'pending'` and each carrying an
     `@api.constrains` that demands a group from the legacy
@@ -275,6 +275,14 @@ NEEDS-REVIEW: any fix that touches legacy-owned files or changes behavior, not o
     `has_group()` returns False for **every** user and creation is rejected nine times over.
     Found while building the Phase 4 mapping test, which had to set all nine falsy to create a
     single opportunity. Pre-existing; not caused by Phase 4.
+
+    **CLOSED 2026-11-19, verified not re-fixed.** The group references are now in-module
+    (`isky_18_realestate_developer_sales_crm.approval_manager_group` and siblings; a grep for
+    the legacy module in `crm_lead.py` returns zero), and each constrain fires only on an actual
+    decision - `APPROVAL_DECISIONS = ('approved', 'rejected')` - so the `'pending'` default trips
+    nothing. Pinned by a passing test that asserts exactly this requirement:
+    `TestPhase4Commission.test_standard_salesperson_creates_opportunity_but_cannot_approve`,
+    0 failures in `claude/logs/fin2_modea.log`.
 
 45. **The guard-pattern lint was blind to most group references.** `lint_guard_pattern.py`
     check 2 matched only xmlids spelled `group_*`, so it reported PASS while `sales_crm` held
@@ -373,12 +381,36 @@ NEEDS-REVIEW: any fix that touches legacy-owned files or changes behavior, not o
     matrix naturally wants to live beside it, and it cannot - it has to go in the module's XML
     or a separate document.
 
-52. **RELEASE BLOCKER (priority set 2026-11-06, last in the work order).** `unit_inventory` (28 rows)
+52. **CLOSED 2026-11-19 (was RELEASE BLOCKER, priority set 2026-11-06).** `unit_inventory` (28 rows)
     and `commission` (9 rows) have an empty `group_id` in their access rules. In Odoo that grants full
     CRUD to every user, including portal and public, on models such as `realestate.project` and
     `real.estate.unit`. Not touched in 12.2 by design. Status: OPEN, release blocker. Fix goes in its
     own run with a read-only audit first: which portal or public routes render these models, and which
     rows must stay open. No client database may be deployed before this is closed.
+
+    **CLOSED 2026-11-19.** B13 converted exactly these rows: both modules are now at **0**
+    groupless-with-empty-domain rows (28 and 9 before). The 13 groupless rows left in
+    `unit_inventory` all carry a domain, which in v20 is a correct restriction rather than a
+    grant. `claude/scripts/lint_acl_v20.py` fails on any groupless + empty-domain row and runs in
+    every gate, so they cannot return.
+
+    The read-only audit this item demanded was also done. All 15 routes in the isky controllers
+    are `auth='user'` - **no** public or none-auth route exists anywhere - and **neither** module
+    grants anything to `base.group_portal` or `base.group_public`.
+
+    On what the controllers actually touch, stated precisely because the note above guessed
+    ("the portal controllers in `sales_crm` render unit pages"): they render **`broker.unit`**,
+    not `real.estate.unit`, and none of the models this item names is reached at all. They do
+    reach three other now-gated models - `developer.project`, `neighborhood.neighborhood`,
+    `res.country.city` - and **every one of those reads is already `.sudo()`**. The only
+    non-sudo controller accesses are on models granted to `base.group_user`
+    (`broker.unit`, `crm.lead`, `lead.stage`, `crm.stage`, `permission.request`,
+    `mail.activity.type`), so none of them depends on a gated group.
+
+    This also closes a gap in **#86**: that sweep matched `self.env[...]`, and controllers use
+    `request.env[...]`, so it had never looked at a controller. Checked here with a
+    sudo-aware pattern - 0 exposed sites - so #86's 16-of-16 closure stands rather than
+    resting on a pattern that could not have seen them.
 
 ---
 

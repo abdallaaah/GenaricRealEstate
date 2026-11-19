@@ -2487,3 +2487,75 @@ Two mistakes of my own, both caught by running rather than by reading:
 - The button test drove `sale.proposal`, which has no `action_show_cheques` - the method is on
   `real.estate.sale.reservation` and `eoi.eoi`. It now exercises both, which is the right
   coverage anyway, since those are exactly the two sites the decision unblocked.
+
+## 2026-11-19 — the two 2026-11-06 RELEASE BLOCKERs, #44 and #52, verified closed
+
+Both were marked RELEASE BLOCKER in the original work order and both still read OPEN. Neither
+needed new code; both were resolved by work already done, and what was missing was the
+verification that says so. Checked rather than assumed, because "it looks closed" is how a
+blocker quietly stays open.
+
+### #44 - an opportunity could not be created in an L2-only database: CLOSED
+
+The nine `crm.lead` approval-status fields each carried an `@api.constrains` demanding a group
+from the legacy `arkzayed_18_realestate_developer_crm`, which is not a dependency of `sales_crm`
+- so `has_group()` was False for every user and creation was rejected nine times over.
+
+Two things fixed it, both already in place:
+
+1. The group references are now **in-module**: `crm_lead.py` names
+   `isky_18_realestate_developer_sales_crm.approval_manager_group` and its siblings. A grep for
+   `arkzayed_18_realestate_developer_crm` in that file returns **zero**.
+2. Each constrain now fires only on an actual decision -
+   `if rec.<field> in APPROVAL_DECISIONS` where `APPROVAL_DECISIONS = ('approved', 'rejected')` -
+   so the `'pending'` default no longer trips anything.
+
+Covered by a test that asserts exactly #44's requirement and **passed in the latest green run**:
+`TestPhase4Commission.test_standard_salesperson_creates_opportunity_but_cannot_approve` - a
+standard salesperson creates an opportunity, the nine statuses keep their default, and setting a
+real decision still raises. 0 failures in `claude/logs/fin2_modea.log`.
+
+### #52 - empty `group_id` granting full CRUD to everyone including portal: CLOSED
+
+This is precisely what B13 converted, and it is now closed twice over:
+
+- **The rows are gone.** `unit_inventory` had 28 groupless rows and `commission` 9; both are now
+  **0** groupless-with-empty-domain. The 13 remaining groupless rows in `unit_inventory` all
+  carry a domain, which in v20 is a correct *restriction*, not a grant - B13 left those
+  deliberately.
+- **v20 inverted the semantics anyway**, so a groupless row grants nothing even if one returned.
+- **It cannot come back**: `claude/scripts/lint_acl_v20.py` fails on any groupless + empty-domain
+  row, and runs in every gate.
+
+#52 also demanded something B13 did not do - "a read-only audit first: which portal or public
+routes render these models, and which rows must stay open". Done now:
+
+| Question | Answer |
+|---|---|
+| Public or none-auth routes in any isky module | **none** - all 15 routes are `auth='user'` |
+| Do those controllers touch the models this item names (`realestate.project`, `real.estate.unit`, `cluster`, `floor`, `floor.area`, `real.estate.building`, the commission models) | **no** - not one of them |
+| Is `base.group_portal` or `base.group_public` granted anything in either module | **no** |
+
+So the portal/public exposure the blocker was written about had no route to it even before B13
+removed the rows - a measurement, not a reassurance.
+
+**Two corrections to my own first pass at this audit, both found by checking instead of
+stopping at a green answer:**
+
+1. The item's note claimed "the portal controllers in `sales_crm` render unit pages". They render
+   **`broker.unit`**, not `real.estate.unit`. But they *do* reach three other now-gated models -
+   `developer.project`, `neighborhood.neighborhood`, `res.country.city` - which my first pass
+   waved away as "none reaches them". Every one of those reads is already `.sudo()`, so the
+   conclusion holds; the reasoning behind it did not.
+2. More seriously, this exposed a gap in **#86**, which I closed an hour earlier as 16 of 16.
+   That sweep matched `self.env[...]`; **controllers use `request.env[...]`**, so it had never
+   looked at a single controller. Re-measured with a sudo-aware pattern over every
+   `env[...]` form: **0 exposed controller sites** - the gated models are uniformly sudo'd, and
+   the only non-sudo controller accesses are on models granted to `base.group_user`
+   (`broker.unit`, `crm.lead`, `lead.stage`, `crm.stage`, `permission.request`,
+   `mail.activity.type`). So #86's closure stands - but it now stands on a measurement that
+   could actually have falsified it, which the original could not.
+
+**Both closed. No client-database deployment is blocked by #44 or #52 any more.** The remaining
+items that touch a release are #80 and #81 (commission released without a collection check; a
+returned cheque not reversing commission), which are functional, not migration work.
