@@ -26,6 +26,17 @@ class SalesCommissionHooks(models.AbstractModel):
         """Base: no commission module, so there is no person hierarchy to compute."""
         return False
 
+    def _commission_reverse_on_collection_drop(self):
+        """Reverse any commission this document released on a collection percentage it no
+        longer meets. Base: no commission module, so there is nothing to reverse.
+
+        Owner decision 2026-11-19 (option A): when a returned cheque drags collection back
+        below the threshold a commission was released on, that commission comes back out
+        automatically. The real implementation is in L3, which owns the achievement records
+        and the plans that carry the thresholds.
+        """
+        return False
+
     def _commission_lines_for_copy(self):
         """Commission lines to carry onto a document created from this one, as One2many
         commands. Base: none, because commission lines live in L3."""

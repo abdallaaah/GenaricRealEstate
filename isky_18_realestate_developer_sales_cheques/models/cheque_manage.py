@@ -326,6 +326,19 @@ class ChequeManage(models.Model):
         move_id.action_post()
 
     def action_return(self, date=None):
+        """Return the cheque, then reverse any commission the lost collection no longer earns.
+
+        Owner decision 2026-11-19 (option A). The body is `_action_return_impl`, untouched, so
+        this wrapper catches every one of its several return paths - including the delegation to
+        the generic implementation for an already-Collected cheque.
+        """
+        proposals = self.sale_proposal_id | self.additional_proposal_ids
+        result = self._action_return_impl(date=date)
+        for proposal in proposals:
+            proposal._commission_reverse_on_collection_drop()
+        return result
+
+    def _action_return_impl(self, date=None):
         """Override to use down payment accounts for EOI cheques"""
         # Check if return reason is provided
         if not self.return_reason_id:

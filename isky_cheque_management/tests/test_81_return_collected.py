@@ -152,9 +152,91 @@ class Test81ReturnCollected(TransactionCase):
         from odoo.addons.isky_18_realestate_developer_sales_cheques.models import (
             cheque_manage as bridge,
         )
-        source = inspect.getsource(bridge.ChequeManage.action_return)
-        self.assertIn('_check_return_allowed', source,
-                      "the bridge's override must call the guard")
-        self.assertIn('super().action_return', source,
+        # The guard and the delegation live in _action_return_impl, which carries the bridge's
+        # original 130-line body; action_return is now the thin wrapper that also fires the
+        # commission reversal. Both halves are asserted, because the first version of this test
+        # read action_return alone and broke the moment that refactor landed.
+        impl = inspect.getsource(bridge.ChequeManage._action_return_impl)
+        self.assertIn('_check_return_allowed', impl,
+                      "the bridge's return path must call the guard")
+        self.assertIn('super().action_return', impl,
                       "the bridge must delegate the Collected state to the base implementation, "
                       "which is the only one with accounting for it")
+
+        wrapper = inspect.getsource(bridge.ChequeManage.action_return)
+        self.assertIn('_commission_reverse_on_collection_drop', wrapper,
+                      "every return path must trigger the commission reversal (owner option A)")
+        self.assertIn('_action_return_impl', wrapper,
+                      "the wrapper must run the real body, not replace it")
+
+
+@tagged('post_install', '-at_install')
+class Test80CommissionReversal(TransactionCase):
+    """Owner decision 2026-11-19 (option A): when a returned cheque drags collection below the
+    threshold a commission was released on, that commission comes back out automatically.
+
+    The honest limit of "automatic" is tested too: an already-PAID commission is money that has
+    left the company, so it is reported for a human decision rather than silently rewritten.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.company = self.env.company
+        self.partner = self.env['res.partner'].create({
+            'name': '80R Customer', 'national_id': '80R-NID-1'})
+        self.plan = self.env['sale.commission.plan'].sudo().create({
+            'name': '80R Plan',
+            'collection': 30.0,
+        })
+        self.contract = self.env['sale.proposal'].create({
+            'customer_id': self.partner.id, 'company_id': self.company.id,
+            'user_id': self.env.user.id,
+        })
+
+    def _achievement(self, state='confirmed'):
+        ach = self.env['realestate.commission.achievement'].sudo().create({
+            'sale_proposal_id': self.contract.id,
+            'user_id': self.env.user.id,
+            'commission_amount': 5000.0,
+            'commission_plan_id': self.plan.id,
+        })
+        ach.write({'state': state})
+        return ach
+
+    def test_a_confirmed_commission_is_reversed_when_collection_falls_short(self):
+        ach = self._achievement('confirmed')
+        # collection on a contract with no paid installments is 0%, below the plan's 30%
+        self.contract._commission_reverse_on_collection_drop()
+        self.assertEqual(ach.state, 'cancelled',
+                         "a commission released on 30%% collection must come back out when "
+                         "collection no longer reaches it")
+
+    def test_a_paid_commission_is_reported_not_silently_rewritten(self):
+        """Money that has left the company cannot be clawed back by software. It must be
+        reported, and it must NOT be quietly cancelled."""
+        ach = self._achievement('paid')
+        before = len(self.contract.message_ids)
+        reversed_recs, blocked = self.contract._commission_reverse_on_collection_drop()
+        self.assertEqual(ach.state, 'paid', "a paid commission must be left exactly as it was")
+        self.assertIn(ach, blocked)
+        self.assertFalse(reversed_recs)
+        self.assertGreater(len(self.contract.message_ids), before,
+                           "the contract must carry a message naming what needs a decision")
+
+    def test_a_commission_still_within_its_threshold_is_left_alone(self):
+        """The reversal must be driven by the threshold, not by the return happening at all."""
+        self.plan.sudo().write({'collection': 0.0})
+        ach = self._achievement('confirmed')
+        self.contract._commission_reverse_on_collection_drop()
+        self.assertEqual(ach.state, 'confirmed',
+                         "0%% threshold is still met at 0%% collection, so nothing reverses")
+
+    def test_the_l2_hook_is_a_no_op_so_sales_crm_stands_alone(self):
+        """L2 declares the hook so an L2-only database does not raise; L3 overrides it. The
+        pattern that commission_hooks_mixin exists for."""
+        from odoo.addons.isky_18_realestate_developer_sales_crm.models.core import (
+            commission_hooks_mixin as hooks,
+        )
+        self.assertTrue(
+            hasattr(hooks.SalesCommissionHooks, '_commission_reverse_on_collection_drop'),
+            "the no-op must live in L2, or an L2-only install breaks on cheque return")
