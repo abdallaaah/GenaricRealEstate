@@ -570,10 +570,26 @@ survives, so even their subjects are unknown.
     **no journal entry at all**. That is this item's measurement exactly: collection fell 600,000
     to 0.00 with the books and the commission untouched.
 
-    **Still OPEN deliberately - the fix needs a rule nobody has stated.** See the decisions log,
-    "2026-11-19 - #80 and #81": may an already-Collected cheque be returned at all; if yes it
-    needs a reversal entry that does not exist; what happens to commission already released on
-    collection that has since dropped; and who may do it. Guessing would invent accounting policy.
+    **FIXED 2026-11-19 on the owner's answers.** (1) An already-collected cheque **may** be
+    returned, and doing so posts a **reversing entry**: DR customer receivable / CR the account
+    the collection landed in, read from `under_collection_account_id` rather than recomputed, so
+    it mirrors where the money actually went. Undoing both the receive and the collect step in one
+    balanced entry - which is why `_reverse_moves()` was rejected, as it would leave the amount in
+    cheques-under-collection, wrong for a cheque handed back. Linked on the record as
+    `collected_return_move_id`. (3) Only the **Cheque Manager** may do it - the owner correctly
+    pointed out `group_cheque_manager` already exists, so no new group was needed. An outgoing
+    collected cheque is **refused with a reason** rather than given a guessed entry.
+
+    All three routes this item names are covered, because all three go through `action_return`.
+    Five tests in `isky_cheque_management/tests/test_81_return_collected.py`; gate 182 tests,
+    0 failed, 0 errors (`claude/logs/b81e_modea.log`).
+
+    **Still open: the commission half.** What should happen to commission already released on a
+    collection percentage that has since dropped is question (2), which the owner did not follow,
+    so it is re-asked rather than guessed. See the decisions log, "2026-11-19 - #81 implemented".
+    Three mistakes of mine are recorded there too, including that the bridge replaces
+    `action_return` without calling `super()`, which made the first version of this fix dead code
+    in every mode.
 
 82. `[RECONSTRUCTED]` <!-- transcript line 1584 --> **OPEN, and the cause of the 2026-11-09 docs
     loss** — `.gitignore:6` is `*.md`, unanchored, so every markdown file in the repository is
@@ -836,3 +852,13 @@ survives, so even their subjects are unknown.
     to whatever that is and rewrites the four columns - not a code change. The same decision
     governs the legacy cheque module's own `bank_id` fields and the `journal_id` it adds to
     `res.bank`, so it should be taken once, for both.
+
+89. **OPEN (minor) — `under.collection.wizard.return_entry` acts on one cheque, silently.** It
+    reads `active_id` (singular) off the context and ignores the wizard's own `_target_cheques`
+    helper, which resolves `active_ids` properly. So selecting several cheques and returning them
+    through the wizard returns **only the first**, with no error and no warning. The same shape is
+    in its sibling entries (`to_hermes_entry`, `to_adib_entry`, `return_adib_entry`), which read
+    `active_id` too. Found while writing #81's wizard test, which failed on exactly this and had
+    to set `active_id` to reach the code under test. Not fixed with #81: that item is about an
+    already-collected cheque, and fixing multi-select means deciding what a partial failure
+    halfway through a selection should do.

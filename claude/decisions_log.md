@@ -2621,3 +2621,52 @@ The fix is not mechanical, because it turns on a rule nobody has stated:
 Guessing here would silently invent accounting policy, so #80's remaining half and #81's remain
 OPEN with the question recorded, and the two items' numbers kept so the measurements above are not
 lost.
+
+### 2026-11-19 — #81 implemented on the owner's answers (1: reversing entry, 3: the Cheque Manager)
+
+Owner answered two of the three questions: **(1)** a collected cheque is returned by posting a
+**قيد عكسى** - a reversing entry; **(3)** the right actor is the **Cheque Manager**, and they were
+right that the group already exists (`group_cheque_manager`, added 2026-11-19), so no new group was
+needed. Question **(2)** - what happens to commission already released on collection that has since
+dropped - was not understood and is re-asked, so #80's remaining half stays open.
+
+**The entry.** `under_collection()` posts DR <bank/collection account> / CR <cheques-under-collection>
+and records where the money landed in `under_collection_account_id`. Receiving the cheque earlier
+had already cleared the customer's receivable. So undoing both steps in one balanced entry means
+DR <customer receivable> / CR <under_collection_account_id>, read from the record rather than
+recomputed. Written per the `odoo-accounting-moves` skill: `move_type='entry'` (an AR line may not
+sit on an invoice/bill), `partner_id` on every line, debits equal credits, posted, and linked on the
+record via a new `collected_return_move_id`.
+
+**`_reverse_moves()` was rejected**, even though it is the literal reversal: it would undo only the
+collection, leaving the amount in cheques-under-collection - wrong for a cheque handed back, since
+the cheque is gone. The hand-built entry undoes the receive step too.
+
+**Outgoing collected cheques are refused, not guessed.** Their collection moved money the other
+way, so the mirror is a different entry; it raises with a reason rather than inventing accounting.
+
+### Three mistakes of mine here, all caught by running
+
+1. **My generic-module fix was dead code.** The bridge
+   (`sales_cheques/models/cheque_manage.py`) **replaces** `action_return` wholesale and never
+   calls `super()`, so neither the guard nor the Collected branch ran in any mode that installs
+   it - which is every mode. The bridge now calls `_check_return_allowed()` and delegates
+   `state == 'done'` to `super()`, the only implementation with accounting for it. A test asserts
+   both, by reading the override's source, so this cannot silently regress.
+2. **Three tests passed for the wrong reason.** Odoo's `ValidationError` subclasses `UserError`,
+   and the bridge refuses any return without a reason - so `assertRaises(UserError)` was catching
+   *that*, not my guard. Every test now sets a return reason and asserts on the guard's own
+   message with `assertRaisesRegex`.
+3. **A Cheque Manager could not post the entry.** `group_cheque_manager` grants nothing on
+   `account.move`, so the guard let them through and then the ORM refused them - the worst of both.
+   The move is created `sudo()`: the manager authorises the return, the system posts it, and the
+   permission question is the one the guard already answered.
+
+Noted in passing, not fixed: `under_collection_wizard.return_entry` reads `active_id` (singular)
+and ignores its own `_target_cheques` helper, so returning a multi-selection silently acts on the
+first cheque only. Logged as **#89**.
+
+| Gate | Log | Exit | Result |
+|---|---|---|---|
+| Mode A + cheque | `claude/logs/b81e_modea.log` | **0** | **0 failed, 0 error(s) of 182** |
+| Lints ×5 | — | **0** | all pass |
