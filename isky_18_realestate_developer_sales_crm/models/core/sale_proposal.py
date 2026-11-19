@@ -3229,7 +3229,12 @@ class SaleProposal(models.Model):
             return [(_('All'), _('Nothing collected yet from unit installments'))]
 
         contract_date = self.contract_issue_date or fields.Date.today()
-        achievement_obj = self.env['realestate.commission.achievement']
+        # sudo: this derives achievement records from configuration on behalf of whoever
+        # pressed the button, and per the owner's 2026-11-18 decision a salesperson holds no
+        # commission group - so without it the button is an AccessError for exactly the people
+        # most likely to press it (#80). Same reasoning as _commission_build; it does not widen
+        # anyone's access to the commission tables.
+        achievement_obj = self.env['realestate.commission.achievement'].sudo()
 
         # Determine broker and ambassador flags
         has_broker = (self.referred_by == 'broker' and bool(self.referred_by_partner_id))
@@ -3248,7 +3253,7 @@ class SaleProposal(models.Model):
                 continue
 
             # Find this user's commission plan with matching broker/ambassador flags
-            user_commission_plan = self.env['sale.commission.plan'].search([
+            user_commission_plan = self.env['sale.commission.plan'].sudo().search([
                 ('state', 'in', ['approved', 'done']),
                 ('type', '=', 'achieve'),
                 ('realestate_commission', '=', True),
@@ -3320,8 +3325,16 @@ class SaleProposal(models.Model):
                 rec._check_and_create_ambassador_claim()
             rec._check_and_create_non_sales_claims()
 
+            # `commission_achievement_ids` is declared in NO module - an L2 comment claims it
+            # moved to commission/models/core/sale_proposal_crm_ext.py, which declares only
+            # commission_ids, so the move never happened. Reading it raised AttributeError here
+            # AFTER all the work above, and the exception rolled the whole transaction back - so
+            # this button has never created anything (#80). Counted through the model instead,
+            # which adds no coupling: achievement_obj above is the same model.
+            achievement_count = self.env['realestate.commission.achievement'].sudo().search_count(
+                [('sale_proposal_id', '=', rec.id)])
             lines = [_('<b>Commission generation</b> - collection %.2f%%, %s achievement(s)') % (
-                rec._get_installment_collection_percentage(), len(rec.commission_achievement_ids))]
+                rec._get_installment_collection_percentage(), achievement_count)]
             if rec.referred_by in ('broker', 'ambassador'):
                 claim = rec.broker_claim_id if rec.referred_by == 'broker' else rec.ambassador_claim_id
                 if claim:
