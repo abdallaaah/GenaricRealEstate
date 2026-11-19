@@ -326,10 +326,19 @@ class ChequeManage(models.Model):
         move_id.action_post()
 
     def action_return(self, date=None):
-        """Override to use down payment accounts for EOIcheques"""
+        """Override to use down payment accounts for EOI cheques"""
         # Check if return reason is provided
         if not self.return_reason_id:
             raise ValidationError(_("Please select a return reason before returning the cheque."))
+
+        # #81: this override replaces the generic method wholesale instead of calling super(),
+        # so the base class's guard and its Collected branch never ran whenever this bridge was
+        # installed - which is every mode. Both are wired in explicitly rather than by rewriting
+        # this 130-line copy: the guard is called here, and the one state this copy has no
+        # accounting for is delegated to the base implementation that does.
+        self._check_return_allowed()
+        if self.state == 'done':
+            return super().action_return(date=date)
 
         state = 'return' if self.state == 'collect' else 'return_to_client'
 

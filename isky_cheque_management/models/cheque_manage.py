@@ -156,6 +156,9 @@ class ChequeManage(models.Model):
     move_line_ids = fields.One2many('account.move.line', 'cheque_id', readonly=True, copy=False, ondelete='restrict')
     is_owner = fields.Boolean()
     under_collection_account_id = fields.Many2one('account.account')
+    collected_return_move_id = fields.Many2one(
+        'account.move', string='Collected-Return Entry', readonly=True, copy=False,
+        help="The reversing entry posted when this cheque was returned after being collected.")
     equity_account_id = fields.Many2one('account.account',domain=[('is_owner', '=', True)])
     user_id = fields.Many2one('res.users', default=lambda self: self.env.user)
 
@@ -710,8 +713,77 @@ class ChequeManage(models.Model):
             }
         }
 
+    def _check_return_allowed(self):
+        """Who may return this cheque, and from which state (owner, 2026-11-19).
+
+        Returning a cheque that is already **Collected** is not the same act as returning one
+        still under collection: the money has landed, so it has to come back out, and the
+        customer's debt has to be restored. Before this guard existed, any user with cheque
+        write access could do it and the state was simply overwritten with no entry at all -
+        backlog #81 measured collection falling 600,000 to 0.00 with the books untouched.
+        """
+        self.ensure_one()
+        if self.state != 'done':
+            return
+        if self.cheq_type != 'incoming':
+            raise UserError(_(
+                "Returning an already-collected OUTGOING cheque is not supported. Collecting it "
+                "moved money out of %(account)s, and reversing that is a different entry from "
+                "the incoming case - it needs an accounting decision before it is automated.",
+                account=self.under_collection_account_id.display_name or _('the collection account'),
+            ))
+        if not self.env.user.has_group('isky_cheque_management.group_cheque_manager'):
+            raise UserError(_(
+                "Only a Cheque Manager may return a cheque that has already been collected. "
+                "Collecting it moved the money into %(account)s, so returning it posts a "
+                "reversing entry.",
+                account=self.under_collection_account_id.display_name or _('the collection account'),
+            ))
+
+    def _return_collected_lines(self):
+        """The reversing entry for a cheque returned after it was Collected.
+
+        `under_collection()` posted DR <bank/collection account> / CR <cheques-under-collection>
+        and stored where the money landed in `under_collection_account_id`. Receiving the cheque
+        earlier had already cleared the customer's receivable. So undoing BOTH steps in one
+        balanced entry means: take the money back out of the account it landed in, and put the
+        amount back on the customer.
+
+        A plain `_reverse_moves()` of the collection move was rejected: it would leave the
+        amount sitting in cheques-under-collection, which is wrong for a cheque handed back to
+        the client - the cheque is gone. The credit side is read from
+        `under_collection_account_id` rather than recomputed, so the entry mirrors the account
+        the money actually went into. The debit side is the same receivable the
+        return-from-Received path uses, which keeps the two return routes consistent.
+        """
+        self.ensure_one()
+        source = self.under_collection_account_id
+        if not source:
+            raise ValidationError(_(
+                "This cheque has no collection account recorded, so the reversing entry cannot "
+                "know where the money went. Please contact your administrator."))
+        receivable = self.payer.property_account_down_payment_receivable_id
+        if not receivable:
+            raise ValidationError(_(
+                "No Down Payment Receivable account is configured on %(partner)s, so the "
+                "returned amount cannot be put back on the customer.",
+                partner=self.payer.display_name))
+        common = {
+            'partner_id': self.payer.id,
+            'name': self.name,
+            'date_maturity': self.cheque_date,
+            'cheque_id': self.id,
+        }
+        return [
+            dict(common, account_id=receivable.id, debit=self.amount, credit=0),
+            dict(common, account_id=source.id, debit=0, credit=self.amount),
+        ]
+
     def action_return(self, date=None):
-        state = 'return' if self.state == 'collect' else 'return_to_client'
+        self._check_return_allowed()
+        # A cheque returned after collection is Returned, not "Returned From Bank" - the bank
+        # paid it; it is the client who is getting it back.
+        state = 'return' if self.state in ('collect', 'done') else 'return_to_client'
 
         if self.bounced:
             for rec in self:
@@ -769,6 +841,26 @@ class ChequeManage(models.Model):
                 }
                 move_id = Move.create(move_vals)
                 move_id.action_post()
+            elif self.state == 'done':
+                # #81: this state had NO branch at all, so both the entry below and the
+                # receivable restoration were simply skipped and only the state was written.
+                lines = self._return_collected_lines()
+                # sudo: the Cheque Manager authorises the return; the system posts the entry.
+                # A cheque manager is not necessarily an accounting user - group_cheque_manager
+                # grants nothing on account.move - so without this the guard lets them through
+                # and then account.move refuses them, which is the worst of both. Same reasoning
+                # as every other piece of machinery in this product: the permission question is
+                # "may this person return a collected cheque", and the guard above answers it.
+                move = Move.sudo().create({
+                    'move_type': 'entry',
+                    'date': date or fields.Date.today(),
+                    'journal_id': self.journal_id.id,
+                    'partner_id': self.payer.id,
+                    'ref': _('Return of collected cheque %s') % self.seq_no,
+                    'line_ids': [(0, 0, line) for line in lines],
+                })
+                move.action_post()
+                self.sudo().write({'collected_return_move_id': move.id})
             elif self.state=='register':
                 if not self.company_id.return_account:
                     raise ValidationError(_("Please set the Return Account in company settings"))
