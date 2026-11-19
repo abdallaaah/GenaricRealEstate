@@ -2150,3 +2150,165 @@ same session that complained about unverified code would be absurd:
 Deliberately NOT run against client databases. The script exists so the owner can do that - those
 are client-owned Odoo 18 systems and reading them is their call, not mine, even for four config
 rows.
+
+## 2026-11-19 — Owner exception: migrate AND rename the cheque module into a generic iSky product
+
+**Owner granted (2026-11-19), in response to a scoped survey:** begin the Odoo 20 migration of
+`arkzayed_18_gt_cheque_management`, **with explicit authority to rename it**. This is the dated
+exception the standing legacy rule requires; it covers this module only, and does not extend to
+the monolith or any other `arkzayed_*` module.
+
+**Owner also set the goal and removed a constraint:** the module is to become a **generic iSky
+product module** reusable outside real estate, and there is **no migration concern** - it will be
+used by a new client starting from an empty database. So every choice below is made on
+correctness and configurability alone, with no backward-compatibility weight. (That also
+downgrades backlog #88; recorded there.)
+
+### D1 — `bank_id` becomes `res.partner.bank`, and the custom `journal_id` is deleted
+
+v20 removed `res.bank` outright (`odoo/addons/base/models/res_bank.py` is gone); `res.partner.bank`
+survives with the bank's identity flattened into fields (`bank_name`, `bic`, `street`), so there is
+no bank record left for a Many2one to point at.
+
+The deciding fact is that **core already provides the link this module re-implements**:
+`account.journal.bank_account_id` → `res.partner.bank` exists in v20, and
+`account_journal.py:607` constrains a bank journal's account to belong to the company's own
+partner. The module instead added `journal_id` to `res.bank` and read it in exactly two places
+(`cheque_manage.py:455,467`), both guarded by `cheq_type == 'outgoing'` - an outgoing cheque drawn
+on our own bank.
+
+So `bank_id` → `res.partner.bank`:
+
+- **outgoing**: the journal is derived from core's `bank_account_id` link, so the custom
+  `res.bank.journal_id` field - and `models/res_bank.py` with it - is **deleted** rather than
+  ported. Less custom surface, and the company constraint is enforced by core instead of by
+  convention.
+- **incoming**: the drawer's bank account, with `partner_id` carrying the owner, so it can be
+  domain-filtered to the payer instead of accepting any bank.
+- `unique(cheque_no, bank_id)` keeps working; reports move from `bank_id.name` to
+  `bank_id.bank_name`.
+
+**Rejected `res.partner`** - which is what three fields in `sales_cheques` were given on
+2026-11-18 - because it makes every customer and vendor a valid "bank" and would put `journal_id`
+on every partner. That earlier choice was me applying the existing accounting/construction map,
+not a design decision, so **those three fields are corrected to `res.partner.bank` here** for
+consistency.
+
+**Rejected a module-owned bank master model.** It would restore the consistent pick-list that v20
+gives up, but it means fighting a deliberate core removal and carrying that model forever. If a
+bank pick-list turns out to be genuinely needed, it is an additive model later, not a blocker now.
+
+**The honest trade-off:** `res.partner.bank.account_number` is required, so a bank cannot be
+recorded without an account number. The impact is small - `bank_id` is required only for outgoing
+cheques (`views/cheque_manage.xml:129`), where our own account number is known - and for an
+incoming cheque whose account is unknown the field is simply left empty, exactly as today.
+
+### D2 — rename to `isky_cheque_management`, moving the config keys with it (closes #33)
+
+Repo convention for a generic, unversioned iSky module (`isky_contract_template`,
+`isky_employee_custodies`). 53 references inside the module and 14 in the isky modules move with
+it. The four `config_parameter` keys move from the client-named
+`arkzayed_18_gt_cheque_management.*` to the neutral **`cheque.*`** namespace - which is what
+backlog **#33** asked for and could not be done before, because it said "the rename has to move
+both sides at once" and the two sides were in different authorisation scopes. They no longer are.
+`claude/scripts/lint_client_values.py` gains `cheque.` as a second accepted generic prefix:
+its rule is "no CLIENT-prefixed keys", and `cheque.` is not a client name.
+
+While moving them, `deposite_account` is corrected to `deposit_account`. A visible typo in a key
+is worth fixing exactly once - at the moment the key is being renamed anyway, on a product with
+no stored values to carry.
+
+### D3 — what the rename deliberately breaks, stated rather than discovered later
+
+14 references in `arkzayed_18_realestate_development` (the monolith) and one `depends` entry in
+`arkzayed_executive_dashboard` will dangle. Both are **out of scope and uninstalled** - the
+monolith is excluded from the generic build by the standing "without the monolith" decision, and
+all three `arkzayed_*` modules are `uninstalled` in Mode A - so nothing in the product is
+affected. They are left untouched because the owner's exception covers the cheque module only.
+
+**Consequence, so it is not a surprise:** if anyone later tries to install the monolith or the
+executive dashboard, they will fail on the missing `arkzayed_18_gt_cheque_management`. Fixing
+that is a separate decision about whether those modules have a future at all.
+
+### 2026-11-19 — what the migration actually hit, and the first green cheque gates
+
+**Install breakers, in the order they surfaced.** The module reached the last view file on the
+first attempt, so the catalogued pre-install scan had already removed everything else:
+
+- **`res.partner` accounting page restructured.** `views/res_partner_views.xml` xpath'd
+  `//page[@name='accounting']//group//group[@name='accounting_entries']`, which v20 renamed to
+  `group[@name='general']` - and that is exactly where core now keeps
+  `property_account_receivable_id` / `_payable_id`, the direct siblings of the three fields this
+  module adds. Repointed; same B1-family breaker as the `arkzayed_18_contact_customization` xpath
+  work.
+- Everything from the pre-install scan (104 `t-esc` → `t-out`, 8 `report_file`, 6 `get_param`,
+  2 `deprecated`, 2 `_sql_constraints` → `models.Constraint`, 1 `create`, 1 `states=`) held.
+  `states=` lost nothing: `views/cheque_manage.xml:154` already carries
+  `readonly="state != 'draft'"`, which is stricter than the old `states={'confirm': ...}`.
+
+**A defect fixed while converting `default_get`, flagged rather than slipped in.** The original
+wrapped the whole `res.update()` in `... if get_param('…journal_id') else None`, so **none** of
+the configured accounts were applied unless a journal happened to be configured too. Each default
+now stands on its own key. Directly relevant to the owner's "configured" requirement: settings
+that silently do nothing are the opposite of it.
+
+**A test that had been stale for 13 days, and could not be caught.**
+`TestS8ChequeSettings.test_all_sales_cheque_paths_covered_by_choke_point` built a `sale.proposal`
+with no unit. It was written 2026-11-06; on 2026-11-07 sales_crm gained
+`maintenance_installment_lines._check_line_has_resolvable_project`, which refuses a line that
+cannot name a project. The fixture has been invalid ever since **and nobody could find out,
+because `sales_cheques` could not install**. The constraint is the intended rule - it is what lets
+a project's installments setting be locked - so the **fixture** changed: the contract now carries
+a unit on a project, which is what a real maintenance line has. This is the clearest illustration
+of what the coverage gap was costing.
+
+### Security: two groups, and proof they are actually reachable
+
+The v18 ACL gave `base.group_user` full CRUD on cheques and left three models groupless (nothing
+in v20), while `cheque.wizard`, `cheque.transfer.wizard` and `cheque.report.wizard` had **no row
+at all** - so the Cashed button's own wizard was inaccessible to every non-superuser. Replaced
+with the two-layer pattern the owner set for B13: `group_cheque_user` (`cru`) and
+`group_cheque_manager` (`crud`, implies user), across all 8 concrete models, in a v20
+`ir.access.csv`.
+
+**And chained to core so they are reachable out of the box**: `account.group_account_invoice`
+implies the user group, `account.group_account_manager` implies the manager group. This is B13's
+third consequence applied as a lesson rather than repeated - two new groups that nothing implies
+leave the data unreadable by everyone, admin included.
+
+**Proven, not assumed.** `claude/scripts/b13_ui_sweep.py` now sweeps as an **accounting user**
+holding `account.group_account_invoice` and **deliberately not** `group_cheque_user`, so cheque
+access has to arrive by implication or the sweep loses the menus and says so. Result: menus
+146 → **169**, window actions 96 → **112**, zero failures. The cheque menus hang off
+`account.menu_finance`, so a cheque user with no accounting group correctly sees nothing - the
+first sweep attempt showed exactly that, 146/96 unchanged, which is how the persona problem was
+found.
+
+### Gates — the cheque path green for the first time
+
+| Gate | Log | Run ID | Exit | Result |
+|---|---|---|---|---|
+| cheque module alone | `claude/logs/chq2.log` | `20261119-0...` | **0** | installs on v20 |
+| Mode A + cheque | `claude/logs/chq_modea2.log` | `20261119-022634-61735` | **0** | **0 failed, 0 error(s) of 159** |
+| Mode B + cheque | `claude/logs/chq_modeb.log` | `20261119-023918-65229` | **0** | **0 failed, 0 error(s) of 159** |
+| Mode A + cheque, menu sweep as an accounting user | `claude/logs/chq_ui_sweep.log` | — | **0** | 169 menus, 112 actions, zero failures |
+| Lints ×5 | — | — | **0** | all pass |
+
+159 tests, up from 150: **S8's cheque tests ran for the first time**. Mode B keeps `accounting`
+and `sales_accounting` uninstalled while `sales_cheques` installs, so the mode semantics hold with
+the cheque bridge present.
+
+That closes the coverage gap recorded with #85: the five `sales_cheques` files #83/#84 changed,
+and the three `res.bank` repoints made on 2026-11-18, have now actually executed.
+
+### Still open, and not silently fixed
+
+- **The licence contradiction.** The file header states AGPL v3; the manifest has always declared
+  `"license": "Other proprietary"`. Both were left exactly as they are - the Globalteckz
+  copyright notice is kept, as the AGPL requires - because which one governs is a legal question
+  for the owner, not a migration decision. Flagged in the manifest itself so it cannot be missed.
+- `attachment_indexation` is declared in `depends` and referenced nowhere; `project` is used for
+  one field (`cheque.manage.project_id`). Both left alone - neither is a v20 breaker, and
+  dropping a dependency is a judgement call with little upside.
+- `under.collection.wizard` is a regular `models.Model` despite its name, so it writes real table
+  rows. A vendor smell, not a breaker; left alone.

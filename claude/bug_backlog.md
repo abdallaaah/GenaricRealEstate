@@ -102,13 +102,23 @@ NEEDS-REVIEW: any fix that touches legacy-owned files or changes behavior, not o
     The two wizards need carving into the cheque bridge before the cheque-generation feature
     can be called complete.
 
-33. **Client-prefixed config parameter inside an `isky_*` module.** The cheque code moved into
+33. **FIXED 2026-11-19 — Client-prefixed config parameter inside an `isky_*` module.** The cheque code moved into
     `isky_18_realestate_developer_sales_cheques` reads
     `ir.config_parameter` key `arkzayed_18_gt_cheque_management.journal_id`
     (`sale_proposal._generate_cheques()`, `maintenance_installment_lines.action_create_cheque()`).
     This breaks the CLAUDE.md rule against client-prefixed config parameters in the generic
     modules. Phase 7 owns renaming it to a generic key; the value is written by the legacy
     cheque module's settings page, so the rename has to move both sides at once.
+
+    **FIXED 2026-11-19.** "Both sides at once" was the blocker: the two sides sat in different
+    authorisation scopes. The owner's 2026-11-19 exception made the cheque module editable and it
+    was renamed to `isky_cheque_management`, so all four keys moved together onto the neutral
+    **`cheque.`** namespace - `cheque.journal_id`, `cheque.debit_inc_account`,
+    `cheque.credit_out_account` and `cheque.deposit_account` (the `deposite` typo corrected on
+    the way, since the key was being renamed anyway and there are no stored values to carry).
+    `claude/scripts/lint_client_values.py` now accepts `cheque.` as a second generic prefix, and
+    the three spent per-file allowlist entries were removed, which is three legacy couplings
+    gone rather than merely tolerated.
 
 34. **FIXED-IN-NEW (S8, 2026-11-05)** — ~~RELEASE BLOCKER~~ no cheque could be created programmatically on a fresh database.
     `cheque.manage.credit_account` is `required=True`, and on a fresh install the column is
@@ -653,7 +663,7 @@ survives, so even their subjects are unknown.
     the script at them is the owner's call. Until that happens the client impact is measurable but
     still unmeasured.
 
-88. **OPEN — the `res.bank` → `res.partner` repoints carry stale ids on an in-place upgrade.**
+88. **DOWNGRADED 2026-11-19, owner: no in-place upgrade is planned — the `res.bank` → `res.partner` repoints carry stale ids IF one ever happens.**
     Found 2026-11-18 while scoping the legacy cheque module. v20 **deleted `res.bank` outright** -
     `odoo/addons/base/models/res_bank.py` no longer exists, and `res.partner.bank` survives with
     the bank institution flattened into plain fields (`bank_name`, `street`, …), so there is no
@@ -680,7 +690,18 @@ survives, so even their subjects are unknown.
     while the cause is fresh, because by the time someone runs that upgrade the reason for these
     four one-line repoints will not be obvious.
 
-    **What it needs:** a decision on what a bank should be in v20 for this product
+    **Owner correction 2026-11-19:** this product line goes to a **new client, starting from an
+    empty database**, so there is no 18 → 20 in-place upgrade in the plan and nothing to migrate.
+    That removes the whole risk described above from the current path. Kept on the list, not
+    closed, because the four repoints are still a latent trap for any FUTURE in-place upgrade of
+    an existing Odoo 18 client, and the reason for four one-line comodel changes will not be
+    obvious to whoever meets them then.
+
+    It also means the `res.bank` replacement must be chosen on **correctness and
+    configurability alone** - no backward-compatibility weight - which is what the 2026-11-19
+    decision does.
+
+    **What it would need, if an upgrade is ever planned:** a decision on what a bank should be
     (`res.partner`, or `res.partner.bank`, which is arguably more correct for a cheque since a
     cheque is drawn on an account), and then an upgrade script that maps the old `res_bank` rows
     to whatever that is and rewrites the four columns - not a code change. The same decision

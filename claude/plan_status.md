@@ -1784,3 +1784,75 @@ under Mode A. It does **not** cover:
   `isky_base_modification`, `isky_employee_custodies`, `isky_hr_egypt_employee`.
 
 **#85 CLOSED.**
+
+---
+
+## The cheque module: migrated, renamed, generic, and green (2026-11-19)
+
+Owner exception 2026-11-19 authorised migrating `arkzayed_18_gt_cheque_management` **and renaming
+it**, with two constraints that shaped every choice: it becomes a **generic iSky product** with
+nothing real-estate-specific in it, and there is **no migration concern** - a new client starts
+from an empty database, so correctness and configurability were the only criteria.
+
+Now `isky_cheque_management`. Full reasoning in `decisions_log.md`, 2026-11-19.
+
+### The three decisions
+
+| | Decision |
+|---|---|
+| **D1** `res.bank` | v20 deleted the model. `bank_id` → **`res.partner.bank`**, because core already provides the link this module re-implemented: `account.journal.bank_account_id`, constrained to the company's own partner. The custom `res.bank.journal_id` field, its view and `models/res_bank.py` were **deleted**, not ported. The three `res.partner` repoints made on 2026-11-18 were corrected to match. |
+| **D2** rename | `isky_cheque_management`; the four config keys moved to the neutral `cheque.` namespace, which **closes backlog #33** - blocked until now only because the two sides were in different authorisation scopes. |
+| **D3** blast radius | 14 references in the monolith and one in `arkzayed_executive_dashboard` now dangle. Both are out of scope and uninstalled, so the product is unaffected; stated up front rather than discovered later. |
+
+### Results
+
+| Gate | Log | Exit | Result |
+|---|---|---|---|
+| cheque module alone | `claude/logs/chq2.log` | **0** | installs on v20 |
+| Mode A + cheque | `claude/logs/chq_modea2.log` | **0** | **0 failed, 0 error(s) of 159** |
+| Mode B + cheque | `claude/logs/chq_modeb.log` | **0** | **0 failed, 0 error(s) of 159** |
+| menu sweep, as an accounting user | `claude/logs/chq_ui_sweep.log` | **0** | 169 menus, 112 actions, zero failures |
+| Lints ×5 | — | **0** | all pass |
+
+**159 tests, up from 150: S8's cheque tests ran for the first time.** Mode B keeps `accounting`
+and `sales_accounting` uninstalled while `sales_cheques` installs, so the mode semantics survive
+the cheque bridge being present.
+
+**This closes the coverage gap recorded with #85.** The five `sales_cheques` files that #83 and
+#84 changed, plus the three `res.bank` repoints from 2026-11-18, had never executed on v20. They
+have now. The first run found a real stale fixture (see below), which is what that gap was hiding.
+
+### What the gap was costing, concretely
+
+`TestS8ChequeSettings.test_all_sales_cheque_paths_covered_by_choke_point` was written 2026-11-06.
+On 2026-11-07 sales_crm gained `maintenance_installment_lines._check_line_has_resolvable_project`,
+which made the test's fixture invalid. It stayed invalid for 13 days and **could not be
+detected**, because the module it lives in could not install. The constraint is the intended rule,
+so the fixture was corrected.
+
+Also fixed on the way: `default_get` wrapped its whole `res.update()` in a check on the journal
+key, so **no configured account applied unless a journal was configured too** - settings that
+silently did nothing, which is the opposite of what the owner asked for.
+
+### Security, and B13's lesson applied rather than repeated
+
+The v18 ACL granted `base.group_user` full CRUD, left three models groupless (nothing in v20) and
+gave `cheque.wizard`, `cheque.transfer.wizard` and `cheque.report.wizard` **no row at all** - so
+the Cashed button's own wizard was inaccessible to every non-superuser. Replaced with
+`group_cheque_user` (`cru`) / `group_cheque_manager` (`crud`, implies user) over all 8 concrete
+models, and **chained to core**: `account.group_account_invoice` implies the user group,
+`account.group_account_manager` the manager group.
+
+B13's third consequence was two new groups that nothing implied, leaving the data unreadable by
+everyone including the admin. So the sweep now runs as an **accounting user holding neither
+cheque group**, and cheque access must arrive by implication or the sweep loses the menus. The
+first attempt proved the test works: 146/96 unchanged, because a cheque user without an
+accounting group correctly cannot see menus that hang off `account.menu_finance`.
+
+### Deliberately not decided here
+
+The **licence contradiction**: the file header states AGPL v3, the manifest has always declared
+`"license": "Other proprietary"`. Both left untouched and the Globalteckz copyright kept, as the
+AGPL requires - which one governs is a legal question for the owner. Flagged in the manifest so it
+cannot be missed. Also left alone: the unused `attachment_indexation` dependency, and
+`under.collection.wizard` being a regular `Model` despite its name.
