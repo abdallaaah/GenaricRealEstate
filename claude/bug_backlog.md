@@ -514,7 +514,7 @@ survives, so even their subjects are unknown.
     users. Note the same decision moved signing OFF the Sales Team Lead - the Director signs
     everything now. The button `groups=` still waits for Phase 9 (monolith form).
 
-80. `[RECONSTRUCTED]` <!-- transcript line 1353 --> **OPEN** — commission is released with no check
+80. `[RECONSTRUCTED]` <!-- transcript line 1353 --> **CLOSED 2026-11-19** — commission is released with no check
     on collection, and the amount never follows the money. `action_confirm()` creates the journal
     entry and `action_create_payment()` the vendor payment with no read of collection or of
     `sale.commission.plan`; `commission_amount` is a plain stored Float written once at creation and
@@ -526,8 +526,16 @@ survives, so even their subjects are unknown.
     is an `AccessError` for any non-manager on every explicit trigger. **Not touched by #79's fix** -
     #79 gates who may open the gate, not what happens after.
 
-    **Those two are FIXED 2026-11-19; the first paragraph is still OPEN and needs a policy
-    decision.** Also, two of this item's own claims were corrected by measurement:
+    **CLOSED 2026-11-19.** The two breaks below were fixed first; the first paragraph - the
+    missing re-check - was then answered by the owner with **option A: commission reverses
+    automatically** when a returned cheque drags collection below the threshold it was released
+    on. Implemented across three layers through the existing `realestate.sales.commission.hooks`
+    pattern, because no module sees both cheques and commission: L2 declares a no-op, L3 does the
+    reversal, the bridge triggers it. draft is cancelled, `confirmed` has its journal entry
+    reversed with `_reverse_moves(cancel=True)` and is then cancelled, and **`paid` is left alone
+    and reported** - the money has left the company, so that is a clawback decision, not a
+    database write. Four tests; gate 186 tests, 0 failed, 0 errors
+    (`claude/logs/b80s_modea.log`). See the decisions log, "2026-11-19 - #80 closed: option A". Also, two of this item's own claims were corrected by measurement:
 
     - "**no check on collection**" is not accurate. `_auto_create_commission_achievements`
       *does* compare collection against each user's plan threshold and skips with a reason
@@ -549,7 +557,7 @@ survives, so even their subjects are unknown.
     that fails if the phantom field is ever read again without being declared. Gate: 177 tests,
     0 failed, 0 errors (`claude/logs/b80_modea.log`).
 
-81. `[RECONSTRUCTED]` <!-- transcript line 1414 --> **OPEN** — a salesperson can return a collected
+81. `[RECONSTRUCTED]` <!-- transcript line 1414 --> **CLOSED 2026-11-19** — a salesperson can return a collected
     cheque, and commission does not follow. `action_return`, `action_return_to_client` and the
     `under.collection.wizard` route all succeed on a cheque in `done` (Collected), with
     `cheque.manage` granting `base.group_user` full CRUD and no state guard in any of the three
@@ -584,9 +592,9 @@ survives, so even their subjects are unknown.
     Five tests in `isky_cheque_management/tests/test_81_return_collected.py`; gate 182 tests,
     0 failed, 0 errors (`claude/logs/b81e_modea.log`).
 
-    **Still open: the commission half.** What should happen to commission already released on a
-    collection percentage that has since dropped is question (2), which the owner did not follow,
-    so it is re-asked rather than guessed. See the decisions log, "2026-11-19 - #81 implemented".
+    **The commission half is now closed too** - owner option A, see #80. A returned cheque
+    reverses any commission the lost collection no longer earns, automatically, except an
+    already-paid one, which is reported for a human decision.
     Three mistakes of mine are recorded there too, including that the bridge replaces
     `action_return` without calling `super()`, which made the first version of this fix dead code
     in every mode.

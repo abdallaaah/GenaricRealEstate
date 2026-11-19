@@ -2670,3 +2670,60 @@ first cheque only. Logged as **#89**.
 |---|---|---|---|
 | Mode A + cheque | `claude/logs/b81e_modea.log` | **0** | **0 failed, 0 error(s) of 182** |
 | Lints ×5 | — | **0** | all pass |
+
+## 2026-11-19 — #80 closed: option A, commission reverses automatically when collection falls short
+
+**Owner answered question (2) with option A:** when a returned cheque drags collection below the
+threshold a commission was released on, that commission comes back out automatically.
+
+### Where it lives — three layers, using the pattern this repo already has
+
+No single module can see both cheques and commission: `sales_cheques` depends on sales_crm +
+the cheque module but **not** commission, and `commission` depends on sales_crm but knows nothing
+about cheques. So the existing `realestate.sales.commission.hooks` pattern carries it, which is
+exactly what that mixin was built for:
+
+- **L2** (`sales_crm/models/core/commission_hooks_mixin.py`) declares
+  `_commission_reverse_on_collection_drop()` as a **no-op**, so an L2-only database does not
+  raise on a cheque return.
+- **L3** (`commission/models/core/sale_proposal_crm_ext.py`) overrides it with the real
+  reversal - it owns the achievements and the plans that carry the thresholds.
+- **The bridge** (`sales_cheques`) triggers it. Its 130-line `action_return` body became
+  `_action_return_impl`, untouched, and `action_return` is now a thin wrapper that runs the body
+  and then reverses. That shape matters: the body has several return paths, including the
+  delegation to the generic implementation for an already-Collected cheque, and a wrapper catches
+  all of them where an edit inside the body would have missed some.
+
+### What "automatically" does per state, and the one case it cannot cover
+
+- **draft** - nothing was posted; cancelled.
+- **confirmed** - its journal entry is reversed with Odoo's own `_reverse_moves(cancel=True)`,
+  then cancelled. The right tool here, unlike the cheque case, because we *do* want that exact
+  entry undone.
+- **paid** - **left exactly as it is, and reported.** This is the honest limit of option A:
+  the money has left the company, so reversing it is a clawback from someone's pay - a real
+  decision, not a database write. The contract gets a message naming each person and amount that
+  needs one. A test asserts a paid achievement is **not** silently cancelled.
+
+`action_cancel` was deliberately not reused: it refuses anything with a posted entry and tells a
+human to cancel it first, which is right for someone clicking Cancel and wrong for this path,
+whose whole purpose is to undo the entry too. The reversal is driven by the **threshold**, not by
+the return happening - a commission still within its plan's threshold at the new collection level
+is left alone, which a test pins.
+
+### One more mistake of mine, same shape as the others
+
+`test_the_bridge_override_routes_through_the_guard` reads the override's source to prove the guard
+is wired. The `_action_return_impl` refactor moved the guard out of `action_return`, so the test
+broke on its own assertion. It now checks **both** halves - the guard and delegation in the impl,
+the reversal trigger and the impl call in the wrapper - which is a better test than the original.
+That is the fourth time this session a source-reading test needed fixing after the code it reads
+moved; worth remembering that they are sharp but brittle.
+
+| Gate | Log | Exit | Result |
+|---|---|---|---|
+| Mode A + cheque | `claude/logs/b80s_modea.log` | **0** | **0 failed, 0 error(s) of 186** |
+| Lints ×5 | — | **0** | all pass |
+
+**#80 and #81 are both closed.** With #44 and #52 closed earlier today, nothing on the
+release-blocker or release-relevant list remains open.
