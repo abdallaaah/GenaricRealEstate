@@ -93,6 +93,20 @@ class ChequeManage(models.Model):
         store=True,
     )
 
+    def _scan_waived(self):
+        """The real-estate rule behind the generic hook: a contract carried over from the
+        client's previous system has no cheque scan to attach, so requiring one would make those
+        cheques unprocessable.
+
+        This lives here and not in isky_cheque_management because `sale_proposal_id` and
+        `is_old_contract` are this bridge's concepts - the generic cheque module must not know
+        that real estate exists (owner, 2026-11-19).
+        """
+        self.ensure_one()
+        if super()._scan_waived():
+            return True
+        return bool(self.sale_proposal_id and self.sale_proposal_id.is_old_contract)
+
     @api.depends('additional_proposal_ids', 'additional_proposal_ids.unit_id')
     def _compute_additional_unit_ids(self):
         for rec in self:

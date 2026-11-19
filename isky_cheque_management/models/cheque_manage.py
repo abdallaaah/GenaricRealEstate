@@ -178,13 +178,25 @@ class ChequeManage(models.Model):
             else:
                 payment.amount_in_words = False
 
+    def _scan_waived(self):
+        """May this cheque go Under Collection without a scan attached?
+
+        The generic answer is **no**: a scan is always required. This is a hook so that products
+        extending cheque.manage can waive it under their own rules without this module knowing
+        anything about them - the real-estate bridge waives it for contracts migrated from a
+        previous system, which have no scan to attach.
+
+        It replaces a `getattr(self, 'sale_proposal_id', False)` that lived here until
+        2026-11-19. The getattr did not crash without the bridge, but it still encoded a
+        real-estate field name and the `is_old_contract` concept into a module meant to be
+        industry-neutral. Being defensive is not the same as being generic.
+        """
+        self.ensure_one()
+        return False
+
     def submit_under_collection_action(self):
         self.ensure_one()
-        # sale_proposal_id only exists when a real-estate-specific extension of cheque.manage
-        # is installed (not guaranteed on this generic base model) - read it defensively.
-        sale_proposal = getattr(self, 'sale_proposal_id', False)
-        is_old_contract = sale_proposal.is_old_contract if sale_proposal else False
-        if not self.cheque_scan and not is_old_contract:
+        if not self.cheque_scan and not self._scan_waived():
             raise ValidationError(_("Cannot proceed to 'Under Collection'.\n"
                                     "A Cheque Scan must be uploaded before continuing.\n"
                                     "Please attach the scanned copy of the cheque and try again."))
