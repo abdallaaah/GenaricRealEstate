@@ -2312,3 +2312,100 @@ and the three `res.bank` repoints made on 2026-11-18, have now actually executed
   dropping a dependency is a judgement call with little upside.
 - `under.collection.wizard` is a regular `models.Model` despite its name, so it writes real table
   rows. A vendor smell, not a breaker; left alone.
+
+## 2026-11-19 — #86: prove each cross-domain gated read before touching it
+
+Re-measuring #86 (see the backlog entry) cut 65 non-sudo reads down to the **16 cross-domain**
+ones that are the actual risk. Reading all 16 splits them into two kinds, and only one kind is a
+`sudo()` question:
+
+**Kind 1 - machinery and configuration reads (14).** Code doing its job on behalf of a user who
+has no reason to hold the other domain's group: `@api.depends` computes
+(`compute_payment_plan_id`, `compute_down_payment_id` → `down.payment.increase`), button actions
+reading a configuration table (`block.reason` ×3, `maintenance.template` for parking
+installments, `commission.category`), company-settings integrity guards that must read projects
+to refuse a change (`res_company.py`, `commission_basis.py` → `realestate.project`), broker team
+auto-provisioning (`broker.team` search-then-create), the cheque allocation engine
+(`_cheque_fund_entries`), the refund path (`_return_cheques_on_refund`), and the construction
+progress report reading units and projects. Same shape as the two already proven broken and
+fixed on 2026-11-18, so the same answer: `sudo()` on the machinery, never a wider group.
+
+**Kind 2 - a real permission question (2).** `action_show_cheques` on both `eoi.eoi` and
+`real.estate.sale.reservation` searches `cheque.manage` **and then returns a window action on
+`cheque.manage`**. `sudo()` on the search would be theatre: the window the user is sent to still
+checks ACLs, so they would get an access error one click later instead of immediately. Either a
+salesperson may see cheques or they may not, and that is the owner's call - raised separately
+rather than papered over.
+
+**Decision on method: prove, then fix.** #86's own note says the ACL test cannot catch this class
+by construction, and a source sweep only says a site *might* break. So a flow test
+(`sales_crm/tests/test_86_cross_domain_access.py`) drives each path as the persona that would
+actually hit it - a salesperson holding the sales groups and NOT the inventory, commission or
+cheque groups; a construction engineer; a settings admin - and asserts the operation completes.
+It is written and run **before** any `sudo()` is added, so each fix is justified by a measured
+failure rather than by my reading of the code. Sites that turn out to be fine are left alone and
+the test keeps them that way.
+
+### 2026-11-19 — #86 measured: 5 proven broken, 2 proven safe, and a rule that generalises
+
+The probe ran **before** any fix, as planned. Of the 7 paths it drove, **5 raised AccessError**
+and 2 passed - and the two passes turned out to be the more instructive half.
+
+**The parking-installment test passed on its first run and was a FALSE PASS.** An earlier
+`sudo()` write in the fixture had pulled `maintenance.template` into the cache, so the
+salesperson's read was served from memory and never checked access. With
+`self.env.invalidate_all()` before the user-facing call it raised AccessError - confirming the
+defect named in the backlog entry. Every persona call in the test now runs against a cold cache,
+because a warm one turns this whole test class into theatre.
+
+**The two genuine passes, both explained rather than banked:**
+
+- `broker.contract._compute_broker_team_id` reading (and creating) `broker.team` is **safe by
+  design**: `sales_team_lead_group` implies `commission_user_group` (owner decision 2026-11-18),
+  so the salesperson does hold commission access. This also exposed a weak assertion of my own -
+  the persona guard checked `group_ids` (direct membership) instead of `has_group` (effective),
+  so it had been asserting the wrong thing. Fixed, and the test now asserts the implication
+  *positively*, so if it is ever dropped this fails and says why.
+- `sale.proposal.down_payment_id` reading `down.payment.increase` is safe because the field is
+  **`store=True`**, and Odoo gives stored computed fields **`compute_sudo=True` automatically**.
+  The reservation's `payment_plan_id` is the same read in a **non-stored** compute
+  (`compute_sudo=False`), runs as the acting user, and raised.
+
+**That difference is the rule for this entire class**, and it is worth stating once: a gated read
+inside a *stored* compute is safe for free; inside a *non-stored* compute, or any ordinary
+method, it is not. It explains why these sites are scattered rather than uniform.
+
+### Fixed, and what the fixes uncovered
+
+`sudo()` on machinery and configuration reads, 12 sites: the non-stored `payment_plan_id`
+compute; `block.reason` in `action_hold_unit`, `action_initial_reservation` and
+`action_terminate_contract`; `maintenance.template` in `action_calculate_parking_installment`;
+`realestate.project` in the `res_company` installments guard and its `commission_basis` twin;
+`real.estate.unit` / `realestate.project` / `real.estate.building` in the construction progress
+report; `cheque.manage` in `_return_cheques_on_refund` and the `_cheque_fund_entries` allocation
+engine.
+
+**Fixing the reads then exposed writes of the same class.** With `block.reason` readable, the
+hold and initial-reservation actions failed one line later on
+`You are not allowed to modify 'Real Estate Unit'` - they write `unit_status`. The decisive
+precedent was already in the same file: `_cron_check_expired_reservation` **already sudoes
+exactly this write**. So the interactive paths were made to agree with the cron, and a sweep for
+siblings found two more (`discount_request`, `sale_request`) - 5 unit-status writes in total.
+A reservation or contract owns the unit's status transition; a salesperson does not need write
+access to the inventory model to reserve a unit.
+
+**One fix was wrong and the lint caught it.** The construction test was written in `sales_crm`,
+which does not depend on `construction`, so `env.ref` on `group_progress_engineer` would have
+failed and `has_group` would have answered False for every user - a test that passes while
+proving nothing. `lint_guard_pattern` check 2 flagged it; the test moved to
+`construction/tests/` rather than being allowlisted.
+
+### Left undecided, deliberately: who may see cheques
+
+`action_show_cheques` on `eoi.eoi` and `real.estate.sale.reservation` (2 of the 16) searches
+`cheque.manage` **and returns a window action on `cheque.manage`**. `sudo()` there would be
+theatre - the window the user is sent to re-checks ACLs, so they would hit the error one click
+later instead of immediately. Either a salesperson may see the cheques attached to their own
+deals or they may not, and that is a product decision, not a migration one. **Raised for the
+owner rather than papered over**, and recorded in the backlog so the two sites are not mistaken
+for an oversight.

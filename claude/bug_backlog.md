@@ -609,7 +609,7 @@ survives, so even their subjects are unknown.
     groupless row ("grants to everyone"); renamed to
     `test_no_acl_row_is_groupless_with_an_empty_domain`, same assertion, v20's reason.
 
-86. **OPEN — non-sudo reads of group-gated models. Re-measured 2026-11-19: 16 CROSS-DOMAIN
+86. **FIXED 2026-11-19 (14 of 16); 2 raised as a product question — non-sudo reads of group-gated models. Re-measured 2026-11-19: 16 CROSS-DOMAIN
     sites are the actual risk, not the flat 65.** To be clear about what this is NOT: the groups
     themselves are applied and verified green - that was B13. This item is about *call sites*
     that read a gated model without `sudo()`, which raise `AccessError` for a user who does not
@@ -648,10 +648,34 @@ survives, so even their subjects are unknown.
     the *same model* and raised `AccessError` for a salesperson without the inventory group. This
     one fires when a salesperson presses Calculate Parking Installment.
 
-    Still must not be blanket-sudo'd: that hides real permission questions. The cheapest way to
-    confirm each is a flow test under `with_user(...)` per persona, not another source sweep -
-    `test_acl_v20_two_layer.py` proves per-group permissions and by construction cannot catch
-    this class.
+    **Done 2026-11-19, proof first.** `test_86_cross_domain_access.py` (sales_crm, 9 tests) and
+    its construction counterpart drove each path as the persona that hits it, and were run
+    **before** any fix: **5 raised AccessError**, 2 passed.
+
+    Fixed with `sudo()` on machinery and configuration reads - 12 read sites, plus **5
+    unit-status writes** the read fixes then exposed (`block.reason` readable meant the hold
+    actions failed one line later on `You are not allowed to modify 'Real Estate Unit'`; the
+    decisive precedent was `_cron_check_expired_reservation`, already sudoing that exact write).
+
+    Two sites were proven **safe and left alone**, each for a reason now pinned by a test:
+    `broker.team` because `sales_team_lead_group` implies `commission_user_group`; and
+    `down.payment.increase` in `sale.proposal.down_payment_id` because that field is
+    `store=True` and **Odoo gives stored computes `compute_sudo=True` automatically** - whereas
+    the reservation's non-stored twin runs as the user and raised. That is the general rule for
+    this whole class, and it is why the sites were scattered rather than uniform.
+
+    Two findings about the testing itself, worth more than the fixes: the parking-installment
+    test **passed on its first run as a false pass** (an earlier `sudo()` write had warmed the
+    cache, so the read never reached the database - every persona call now runs cold), and the
+    persona guard was checking `group_ids` (direct membership) instead of `has_group`
+    (effective), so it had been asserting the wrong thing.
+
+    **STILL OPEN - a product question, not a migration one:** `action_show_cheques` on `eoi.eoi`
+    and `real.estate.sale.reservation` searches `cheque.manage` **and then returns a window
+    action on it**. `sudo()` would be theatre - the window re-checks ACLs, so the user hits the
+    error one click later. **Either a salesperson may see the cheques on their own deals or they
+    may not; that needs an owner decision.** Listed here so the two sites are not later mistaken
+    for an oversight.
 
 87. **v18 BUG, FIXED ON v20 AS A SIDE EFFECT OF #84; CLIENT AUDIT TOOL READY 2026-11-18 — three Boolean settings could not be turned
     off.** On v18, `ir.config_parameter.get_param` returned the stored **string**, so a setting

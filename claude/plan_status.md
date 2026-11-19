@@ -1856,3 +1856,62 @@ The **licence contradiction**: the file header states AGPL v3, the manifest has 
 AGPL requires - which one governs is a legal question for the owner. Flagged in the manifest so it
 cannot be missed. Also left alone: the unused `attachment_indexation` dependency, and
 `under.collection.wizard` being a regular `Model` despite its name.
+
+---
+
+## #86 — the cross-domain gated reads, proved then fixed (2026-11-19)
+
+The owner asked for all of #86. It began as a flat count of 65 non-sudo reads, which was not
+actionable; splitting it by whether the reading code's own domain already implies the group left
+**16 cross-domain** sites as the real item. Full reasoning in `decisions_log.md`, 2026-11-19.
+
+### Method: prove first
+
+`sales_crm/tests/test_86_cross_domain_access.py` (9 tests) and
+`construction/tests/test_86_cross_domain_access.py` (1) drive each path as the persona that
+actually hits it - a salesperson holding the sales chain and **not** the inventory group, a
+Settings administrator, a progress engineer. They were run **before any fix**: 5 raised
+`AccessError`, 2 passed. Every fix below is therefore justified by a measured failure, not by a
+reading of the code.
+
+### What was fixed
+
+| Class | Sites | Fix |
+|---|---|---|
+| configuration/machinery reads | 12 | `sudo()` - `block.reason` ×3, `maintenance.template`, `down.payment.increase` (non-stored compute), `realestate.project` ×2 guards, the construction report's unit/project/building reads, `cheque.manage` in the refund path and the allocation engine |
+| **unit-status writes** | **16** | `sudo()` - exposed only *after* the reads were fixed |
+| proven safe, left alone | 2 | `broker.team` (group implication) and `down_payment_id` (stored compute) |
+| **raised as a product question** | **2** | `action_show_cheques` - see below |
+
+### Three things worth more than the fixes
+
+**A false pass.** The parking-installment test passed on its first run because an earlier
+`sudo()` write had warmed `maintenance.template` into the cache, so the salesperson's read never
+reached the database. With `invalidate_all()` first it raised. Every persona call now runs cold -
+a warm cache turns this entire test class into theatre.
+
+**A weak assertion of my own.** The persona guard checked `group_ids` (direct membership) rather
+than `has_group` (effective), so it missed that `sales_team_lead_group` *implies*
+`commission_user_group` and had been asserting the wrong thing. The test now asserts that
+implication positively, so dropping it fails loudly.
+
+**The rule that explains the whole class.** `sale.proposal.down_payment_id` is safe and the
+reservation's `payment_plan_id` is not, for the same read of the same model - because the first
+is `store=True` and **Odoo gives stored computes `compute_sudo=True` automatically**. A gated read
+inside a stored compute is safe for free; inside a non-stored compute or an ordinary method it is
+not. That is why these sites were scattered rather than uniform.
+
+**And a process lesson:** the 16 unit-status writes were found one failing test at a time, each
+looking like a one-off until the fourth. They were finally fixed as a class via a single `grep`
+sweep. `lint_guard_pattern` also caught one of my fixes being wrong - the construction test was
+written in `sales_crm`, which does not depend on `construction`, so `has_group` would have
+silently answered False for every user. It moved to the construction module rather than being
+allowlisted.
+
+### Left for the owner: who may see cheques
+
+`action_show_cheques` on `eoi.eoi` and `real.estate.sale.reservation` searches `cheque.manage`
+**and then returns a window action on it**. `sudo()` there would be theatre: the window re-checks
+ACLs, so the user meets the error one click later instead of immediately. **Either a salesperson
+may see the cheques attached to their own deals or they may not** - a product decision, not a
+migration one, and the only part of #86 deliberately left undone.
