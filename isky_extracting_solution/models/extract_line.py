@@ -1,5 +1,9 @@
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 class ExtractLine(models.Model):
@@ -85,6 +89,26 @@ class ExtractLine(models.Model):
     net_due = fields.Monetary(
         string='Net Payable', currency_field='currency_id',
         compute='_compute_net_due', store=True)
+
+    amount_in_words = fields.Char(
+        string='Net Payable in Words', compute='_compute_amount_in_words',
+        help="The signed form carries the payable amount written out; this reproduces it.")
+
+    @api.depends('net_due', 'currency_id')
+    def _compute_amount_in_words(self):
+        """Arabic by default, because this is an Egyptian form and that is the line the
+        contractor signs under. Falls back to Odoo's own converter if num2words cannot handle
+        the combination, rather than leaving the printed document blank."""
+        for rec in self:
+            try:
+                from num2words import num2words
+                rec.amount_in_words = num2words(
+                    rec.net_due, lang='ar', to='currency',
+                    currency=rec.currency_id.name or 'EGP')
+            except Exception:                      # noqa: BLE001 - never block the report
+                _logger.debug("num2words failed for %s; using amount_to_text", rec.net_due)
+                rec.amount_in_words = (
+                    rec.currency_id.amount_to_text(rec.net_due) if rec.currency_id else '')
 
     @api.depends('works_amount_incl', 'tax_rate')
     def _compute_amounts(self):

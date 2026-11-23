@@ -110,6 +110,8 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
+                        <button name="%(action_report_extract_line)d" type="action"
+                                string="Print Extract" class="btn-secondary"/>
                         <field name="state" widget="statusbar"/>
                     </header>
                     <sheet>

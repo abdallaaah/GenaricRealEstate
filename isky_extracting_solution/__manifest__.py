@@ -31,6 +31,8 @@ No accounting entries are produced in this phase.
         'security/extract_security.xml',
         'security/ir.access.csv',
         'data/extract_deduction_type_data.xml',
+        # the report must load BEFORE the view, which references its action by xmlid
+        'report/extract_report.xml',
         'views/views.xml',
         'wizard/extract_line_create_wizard_views.xml',
     ],

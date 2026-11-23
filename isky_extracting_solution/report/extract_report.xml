@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_report_extract_line" model="ir.actions.report">
+            <field name="name">Extract (مستخلص)</field>
+            <field name="model">extract.line</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">isky_extracting_solution.report_extract_line</field>
+            <field name="print_report_name">'Extract - %s' % (object.display_name)</field>
+            <field name="binding_model_id" ref="model_extract_line"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <!-- The numbering below is the signed form's own, (1) to (22), so the printed page can
+             be read side by side with the paper one. Rows the model does not yet carry are
+             printed as 0.00 rather than dropped, because a signatory looks for them. -->
+        <template id="report_extract_line">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page" dir="rtl" style="font-size:12px;">
+
+                            <h3 class="text-center mb-3">
+                                نموذج مستخلص (مقاول عام)
+                            </h3>
+
+                            <table class="table table-sm table-bordered mb-3">
+                                <tr>
+                                    <td><strong>مستخلص رقم</strong></td>
+                                    <td><span t-field="o.sequence"/></td>
+                                    <td><strong>نوع المستخلص</strong></td>
+                                    <td><span t-field="o.extract_id.extract_type.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>حجم الأعمال المنفذة حتى</strong></td>
+                                    <td><span t-field="o.date"/></td>
+                                    <td><strong>المقاول</strong></td>
+                                    <td><span t-field="o.extract_id.partner_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>اسم المشروع</strong></td>
+                                    <td><span t-field="o.extract_id.project_name"/></td>
+                                    <td><strong>التعاقد</strong></td>
+                                    <td><span t-field="o.extract_id.name"/></td>
+                                </tr>
+                            </table>
+
+                            <table class="table table-sm table-bordered mb-3">
+                                <tr>
+                                    <td style="width:60%;"><strong>قيمة التعاقد</strong></td>
+                                    <td class="text-end">
+                                        <span t-field="o.extract_id.contracted_total_amount"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>الدفعة المقدمة</strong></td>
+                                    <td class="text-end">
+                                        <span t-field="o.extract_id.advanced_payment"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <h5>بيانات المستخلص</h5>
+                            <table class="table table-sm table-bordered mb-3">
+                                <tr>
+                                    <td style="width:70%;">(1) القيمة الإجمالية لحجم الأعمال التعاقدي (حالي)</td>
+                                    <td class="text-end">
+                                        <span t-field="o.works_amount_incl"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>(6) الحجم الإجمالي المنفذ حتى تاريخه غير شامل القيمة المضافة</td>
+                                    <td class="text-end">
+                                        <span t-field="o.works_amount_excl"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        (7) القيمة الضريبية المضافة للأعمال المنفذة
+                                        <span t-out="'%.2f' % o.tax_rate"/>%
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-field="o.tax_amount"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>(8) الحجم الإجمالي المنفذ حتى تاريخه شامل ضريبة القيمة المضافة</strong></td>
+                                    <td class="text-end"><strong>
+                                        <span t-field="o.works_amount_incl"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </strong></td>
+                                </tr>
+                                <tr t-if="o.material_amount">
+                                    <td>المواد الخام (بدون ضريبة وبدون خصومات)</td>
+                                    <td class="text-end">
+                                        <span t-field="o.material_amount"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <h5>الخصومات</h5>
+                            <table class="table table-sm table-bordered mb-3">
+                                <tr>
+                                    <td style="width:55%;">(13) القيمة الإجمالية التراكمية للأعمال المنفذة (غير شامل الضريبة)</td>
+                                    <td class="text-center" style="width:15%;"/>
+                                    <td class="text-end">
+                                        <span t-field="o.works_amount_excl"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr t-foreach="o.extract_info_ids" t-as="ded">
+                                    <td>
+                                        <span t-field="ded.name"/>
+                                        <!-- the base is printed, because this is the single
+                                             thing the paper form leaves ambiguous: the advance
+                                             recovery is a percentage of the INCLUSIVE total
+                                             while the rest are of the exclusive one. -->
+                                        <small class="text-muted">
+                                            <t t-if="ded.base == 'incl'"> (من الشامل للضريبة)</t>
+                                            <t t-if="ded.base == 'excl'"> (من غير الشامل)</t>
+                                            <t t-if="ded.base == 'fixed'"> (مبلغ مقطوع)</t>
+                                        </small>
+                                    </td>
+                                    <td class="text-center">
+                                        <t t-if="ded.base != 'fixed'">
+                                            <span t-out="'%.2f' % ded.rate"/>%
+                                        </t>
+                                    </td>
+                                    <td class="text-end">
+                                        (<span t-field="ded.amount"
+                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"><strong>(19) إجمالي الخصومات</strong></td>
+                                    <td class="text-end"><strong>
+                                        (<span t-field="o.total_deduction"
+                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>)
+                                    </strong></td>
+                                </tr>
+                            </table>
+
+                            <table class="table table-sm table-bordered mb-3">
+                                <tr>
+                                    <td style="width:70%;"><strong>(20) صافي القيمة التراكمية</strong></td>
+                                    <td class="text-end">
+                                        <span t-field="o.net_cumulative"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>(21) ما سبق صرفه</td>
+                                    <td class="text-end">
+                                        <span t-field="o.previously_paid"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr class="table-active">
+                                    <td><strong>(22) صافي صرفه (20 - 21)</strong></td>
+                                    <td class="text-end"><strong>
+                                        <span t-field="o.net_due"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </strong></td>
+                                </tr>
+                            </table>
+
+                            <p t-if="o.amount_in_words" class="mb-4">
+                                <strong>فقط وقدره:</strong>
+                                <span t-field="o.amount_in_words"/>
+                            </p>
+
+                            <h5>اعتماد المستخلص</h5>
+                            <table class="table table-sm table-bordered">
+                                <tr>
+                                    <td style="height:60px;">مدير المكتب الفني</td>
+                                    <td>مدير المشروع</td>
+                                    <td>مدير العقود</td>
+                                    <td>الإدارة المالية</td>
+                                </tr>
+                                <tr>
+                                    <td style="height:60px;">التوقيع</td>
+                                    <td>التوقيع</td>
+                                    <td>التوقيع</td>
+                                    <td>التوقيع</td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

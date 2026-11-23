@@ -150,3 +150,60 @@ class TestExtractArithmetic(TransactionCase):
         self.assertAlmostEqual(second.previously_paid, 123.0, places=2,
                                msg="it has to stay editable - a first extract can carry a "
                                    "balance from a system that came before this one")
+
+
+@tagged('post_install', '-at_install')
+class TestExtractReport(TransactionCase):
+    """The printed مستخلص. A report that raises is only discovered when someone presses Print,
+    so it is rendered here."""
+
+    def setUp(self):
+        super().setUp()
+        partner = self.env['res.partner'].create({'name': 'Rafts of Ark'})
+        self.agreement = self.env['extract.extract'].create({
+            'name': 'Arabella - Excavation',
+            'partner_id': partner.id,
+            'project_name': 'Sheikh Zayed',
+            'contracted_total_amount': CONTRACT_VALUE,
+            'advanced_payment': ADVANCE,
+            'construction_work_tax': 14.0,
+            'recovery_of_advance_payment': 15.0,
+        })
+        self.line = self.env['extract.line'].create({
+            'extract_id': self.agreement.id,
+            'sequence': 1,
+            'date': fields.Date.today(),
+            'works_amount_incl': WORKS_INCL,
+            'extract_info_ids': [
+                (0, 0, {'name': 'Recovery of Advance Payment', 'base': 'incl',
+                        'rate': 15.0, 'is_advance_recovery': True}),
+                (0, 0, {'name': 'Social Insurance', 'base': 'excl', 'rate': 3.60}),
+                (0, 0, {'name': 'General Site Cleaning', 'base': 'fixed',
+                        'amount': SITE_CLEANING}),
+            ],
+        })
+
+    def test_the_report_renders(self):
+        report = self.env['ir.actions.report']._render_qweb_html(
+            '%s.report_extract_line' % M, self.line.ids)[0]
+        html = report.decode() if isinstance(report, bytes) else report
+
+        # the figures a signatory checks first
+        self.assertIn('مستخلص', html)
+        self.assertIn('(22)', html, "the form's own numbering must survive into the print")
+        self.assertIn('18,124,237.67', html.replace('&nbsp;', ' '),
+                      "the advance recovery must print at its inclusive-base value")
+
+    def test_the_report_states_each_deduction_base(self):
+        """The paper form's one real ambiguity is which base a percentage uses. The print says
+        so on every row, so the next person does not have to rediscover it."""
+        report = self.env['ir.actions.report']._render_qweb_html(
+            '%s.report_extract_line' % M, self.line.ids)[0]
+        html = report.decode() if isinstance(report, bytes) else report
+        self.assertIn('من الشامل للضريبة', html)
+        self.assertIn('من غير الشامل', html)
+        self.assertIn('مبلغ مقطوع', html)
+
+    def test_the_payable_is_written_out(self):
+        self.assertTrue(self.line.amount_in_words,
+                        "the signed form carries the amount in words; so must the print")
