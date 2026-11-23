@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============ Agreement ============ -->
+        <record id="view_extract_extract_list" model="ir.ui.view">
+            <field name="name">extract.extract.list</field>
+            <field name="model">extract.extract</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="number"/>
+                    <field name="partner_id"/>
+                    <field name="project_name"/>
+                    <field name="contracted_total_amount" sum="Contract Value"/>
+                    <field name="total_collected" sum="Paid"/>
+                    <field name="advance_remaining" sum="Advance Remaining"/>
+                    <field name="state" widget="badge"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_extract_extract_form" model="ir.ui.view">
+            <field name="name">extract.extract.form</field>
+            <field name="model">extract.extract</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_new_extract" type="object" string="New Extract"
+                                class="btn-primary" invisible="state == 'closed'"/>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_extract_lines" type="object"
+                                    class="oe_stat_button" icon="fa-file-text-o">
+                                <field name="extract_line_count" widget="statinfo"
+                                       string="Extracts"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1><field name="name" placeholder="Agreement name"/></h1>
+                        </div>
+                        <group>
+                            <group string="Agreement">
+                                <field name="number"/>
+                                <field name="partner_id"/>
+                                <field name="project_name"/>
+                                <field name="extract_type"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="currency_id" groups="base.group_multi_currency"/>
+                            </group>
+                            <group string="Values and Rates">
+                                <field name="contracted_total_amount"/>
+                                <field name="advanced_payment"/>
+                                <field name="construction_work_tax"/>
+                                <field name="recovery_of_advance_payment"/>
+                                <separator/>
+                                <field name="advance_recovered_total"/>
+                                <field name="advance_remaining"/>
+                                <field name="total_collected"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Extracts" name="extracts">
+                                <field name="extract_line_ids" readonly="1">
+                                    <list>
+                                        <field name="sequence"/>
+                                        <field name="date"/>
+                                        <field name="works_amount_incl"/>
+                                        <field name="material_amount"/>
+                                        <field name="total_deduction"/>
+                                        <field name="net_cumulative"/>
+                                        <field name="previously_paid"/>
+                                        <field name="net_due" sum="Net Payable"/>
+                                        <field name="state" widget="badge"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- ============ Extract (مستخلص) ============ -->
+        <record id="view_extract_line_list" model="ir.ui.view">
+            <field name="name">extract.line.list</field>
+            <field name="model">extract.line</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="extract_id"/>
+                    <field name="sequence"/>
+                    <field name="date"/>
+                    <field name="works_amount_incl"/>
+                    <field name="net_due" sum="Net Payable"/>
+                    <field name="state" widget="badge"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_extract_line_form" model="ir.ui.view">
+            <field name="name">extract.line.form</field>
+            <field name="model">extract.line</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group string="Extract">
+                                <field name="extract_id"/>
+                                <field name="sequence"/>
+                                <field name="date"/>
+                                <field name="line_type"/>
+                                <field name="currency_id" groups="base.group_multi_currency"/>
+                            </group>
+                            <group string="Works">
+                                <field name="works_amount_incl"/>
+                                <field name="tax_rate"/>
+                                <field name="works_amount_excl"/>
+                                <field name="tax_amount"/>
+                                <field name="material_amount"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Deductions" name="deductions">
+                                <field name="extract_info_ids">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="deduction_type_id"/>
+                                        <field name="base"/>
+                                        <field name="rate"/>
+                                        <field name="amount" sum="Total"/>
+                                        <field name="is_advance_recovery" optional="hide"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                        <group class="oe_subtotal_footer">
+                            <field name="total_deduction"/>
+                            <field name="net_cumulative"/>
+                            <field name="previously_paid"/>
+                            <field name="net_due" class="oe_subtotal_footer_separator"/>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- ============ Configuration ============ -->
+        <record id="view_extract_deduction_type_list" model="ir.ui.view">
+            <field name="name">extract.deduction.type.list</field>
+            <field name="model">extract.deduction.type</field>
+            <field name="arch" type="xml">
+                <list editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="base"/>
+                    <field name="rate"/>
+                    <field name="amount"/>
+                    <field name="active" optional="hide"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_extract_type_list" model="ir.ui.view">
+            <field name="name">extract.type.list</field>
+            <field name="model">extract.type</field>
+            <field name="arch" type="xml">
+                <list editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="active" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ============ Actions and menus ============ -->
+        <record id="action_extract_extract" model="ir.actions.act_window">
+            <field name="name">Agreements</field>
+            <field name="res_model">extract.extract</field>
+            <field name="view_mode">list,form</field>
+        </record>
+        <record id="action_extract_line" model="ir.actions.act_window">
+            <field name="name">Extracts</field>
+            <field name="res_model">extract.line</field>
+            <field name="view_mode">list,form</field>
+        </record>
+        <record id="action_extract_deduction_type" model="ir.actions.act_window">
+            <field name="name">Deduction Types</field>
+            <field name="res_model">extract.deduction.type</field>
+            <field name="view_mode">list</field>
+        </record>
+        <record id="action_extract_type" model="ir.actions.act_window">
+            <field name="name">Extract Types</field>
+            <field name="res_model">extract.type</field>
+            <field name="view_mode">list</field>
+        </record>
+
+        <menuitem id="menu_extract_root" name="Extracts" sequence="55"
+                  groups="isky_extracting_solution.group_extract_user"/>
+        <menuitem id="menu_extract_operations" name="Operations"
+                  parent="menu_extract_root" sequence="10"/>
+        <menuitem id="menu_extract_agreements" parent="menu_extract_operations"
+                  action="action_extract_extract" sequence="10"/>
+        <menuitem id="menu_extract_lines" parent="menu_extract_operations"
+                  action="action_extract_line" sequence="20"/>
+        <menuitem id="menu_extract_config" name="Configuration"
+                  parent="menu_extract_root" sequence="90"
+                  groups="isky_extracting_solution.group_extract_manager"/>
+        <menuitem id="menu_extract_deduction_types" parent="menu_extract_config"
+                  action="action_extract_deduction_type" sequence="10"/>
+        <menuitem id="menu_extract_types" parent="menu_extract_config"
+                  action="action_extract_type" sequence="20"/>
+    </data>
+</odoo>

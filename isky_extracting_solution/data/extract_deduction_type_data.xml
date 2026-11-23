@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- The statutory set carried by the reference مستخلص. Every one of these is a
+             percentage of the works EXCLUDING tax; the advance recovery is deliberately NOT
+             here, because its rate is a term of each agreement, not a standing figure. -->
+        <record id="deduction_withholding_tax" model="extract.deduction.type">
+            <field name="name">Withholding and Addition Tax</field>
+            <field name="sequence">10</field>
+            <field name="base">excl</field>
+            <field name="rate">1.00</field>
+        </record>
+        <record id="deduction_social_insurance" model="extract.deduction.type">
+            <field name="name">Social Insurance</field>
+            <field name="sequence">20</field>
+            <field name="base">excl</field>
+            <field name="rate">3.60</field>
+        </record>
+        <record id="deduction_authority_fees" model="extract.deduction.type">
+            <field name="name">Competent Authority Fees</field>
+            <field name="sequence">30</field>
+            <field name="base">excl</field>
+            <field name="rate">0.45</field>
+        </record>
+        <record id="deduction_syndicate" model="extract.deduction.type">
+            <field name="name">Syndicate Development</field>
+            <field name="sequence">40</field>
+            <field name="base">excl</field>
+            <field name="rate">0.15</field>
+        </record>
+        <record id="deduction_site_cleaning" model="extract.deduction.type">
+            <field name="name">General Site Cleaning</field>
+            <field name="sequence">50</field>
+            <field name="base">fixed</field>
+            <field name="rate">0.00</field>
+        </record>
+        <record id="deduction_performance_bond" model="extract.deduction.type">
+            <field name="name">Performance Retention</field>
+            <field name="sequence">60</field>
+            <field name="base">excl</field>
+            <field name="rate">0.00</field>
+        </record>
+
+        <record id="extract_type_interim" model="extract.type">
+            <field name="name">Interim</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="extract_type_final" model="extract.type">
+            <field name="name">Final</field>
+            <field name="sequence">20</field>
+        </record>
+    </data>
+</odoo>
