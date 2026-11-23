@@ -2814,3 +2814,42 @@ Two things the run caught that reading would not have:
 
 So the total gap against the paper is 3.01 EGP: 3.00 from the form's hand-rounding, 0.01 from
 per-row currency rounding. Both are written down in the test file.
+
+### 2026-11-24 — the printed مستخلص, and a gate that could not run
+
+Added `report/extract_report.xml`: a QWeb PDF carrying the signed form's own numbering (1)–(22)
+so the printed page can be read beside the paper one, the deductions rendered from
+`extract_info_ids`, the payable written out in Arabic via `num2words`, and the approval
+signature block.
+
+One deliberate addition to the paper's layout: **each deduction row prints its base** - "من
+الشامل للضريبة" / "من غير الشامل" / "مبلغ مقطوع". The paper's single real ambiguity is which
+base a percentage uses, and it cost real work to resolve; printing it means the next person does
+not have to.
+
+v20 report rules observed: `t-out` not `t-esc` (0 occurrences), no `report_file` field, and the
+report loads **before** `views/views.xml`, which references its action by xmlid.
+
+**NOT VERIFIED BY EXECUTION, and the reason is environmental.** The gate died before running a
+single test:
+
+> `psycopg2.OperationalError: FATAL: remaining connection slots are reserved for roles with the
+> SUPERUSER attribute`
+
+PostgreSQL is out of connection slots. Two **live** Odoo servers are running on this machine -
+`odoo18/conf/tourism.conf` and `odoo20/conf/developer.conf` - each with its own pool, and they
+are not mine to stop. `psql` as `odoo20` cannot connect either, so this is machine-wide and not
+caused by the gate.
+
+What was done about it, and what was not:
+
+- **Capped the gate's own footprint**: `db_maxconn = 8`, `workers = 0`, `max_cron_threads = 0`
+  in the test config. A throwaway test database never needed a 64-connection pool; this is a
+  real fix to the tooling regardless of today's blockage.
+- **Did not kill the live servers.** They are someone's running services.
+
+So the last green run (`claude/logs/ext3.log`, 7 tests) **predates the report**. What can be
+checked without a database was: every XML parses, every Python file parses, and a static pass
+confirms the template references **no** field that its models do not declare. That is weaker
+than running it, and the report's three tests - that it renders at all, that it states each
+deduction's base, and that the payable is written out - are **written but unrun**.
