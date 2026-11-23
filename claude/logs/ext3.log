@@ -1,0 +1,606 @@
+### RUN_ID=20261124-011711-283393
+### START=2026-11-24 01:17:11 EET
+### DB=ext3
+### ARGS=-i isky_extracting_solution --test-enable --test-tags /isky_extracting_solution --log-level=test
+2026-11-23 23:17:12,539 283402 WARNING ? odoo.tools.config: option --without-demo: since 19.0, invalid boolean value: 'all', assume True
+2026-11-23 23:17:12,539 283402 WARNING ? odoo.tools.config: option without_demo: since 19.0, invalid boolean value: 'all', assume True
+2026-11-23 23:17:12,539 283402 INFO ? odoo: Odoo version 20.0
+2026-11-23 23:17:12,540 283402 INFO ? odoo: Using configuration file at /tmp/claude-1000/-opt-odoo-odoo20-custom-developer/e3556caf-1bbe-4b7b-9008-6b90aec246eb/scratchpad/gre_test.conf
+2026-11-23 23:17:12,540 283402 INFO ? odoo: addons paths: _NamespacePath(['/opt/odoo/odoo20/odoo/addons', '/home/isky/.local/share/Odoo/addons/20.0', '/opt/odoo/odoo20/enterprise', '/opt/odoo/odoo20/addons', '/opt/odoo/odoo20/custom/developer'])
+2026-11-23 23:17:12,540 283402 INFO ? odoo: database: odoo20@localhost:5432
+2026-11-23 23:17:13,426 283402 INFO ? odoo.service.server: HTTP service running on 127.0.0.1:8069
+2026-11-23 23:17:13,440 283402 INFO ext3 odoo.tests.common: Importing test framework
+2026-11-23 23:17:13,497 283402 INFO ext3 odoo.modules.loading: Initializing database ext3
+2026-11-23 23:17:14,191 283402 WARNING ext3 odoo.modules.module: The module advanced_web_domain_widget has an incompatible version, setting installable=False
+2026-11-23 23:17:14,192 283402 WARNING ext3 odoo.modules.module: The module advanced_web_domain_widget has an incompatible version, setting installable=False
+2026-11-23 23:17:14,427 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_contact_customization', defaulting to LGPL-3
+2026-11-23 23:17:14,429 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_contact_customization', defaulting to LGPL-3
+2026-11-23 23:17:14,434 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_realestate_developer_crm', defaulting to LGPL-3
+2026-11-23 23:17:14,442 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_realestate_developer_crm', defaulting to LGPL-3
+2026-11-23 23:17:14,451 283402 WARNING ext3 odoo.modules.module: Missing `author` key in manifest for 'arkzayed_18_realestate_development', defaulting to ''
+2026-11-23 23:17:14,451 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_realestate_development', defaulting to LGPL-3
+2026-11-23 23:17:14,453 283402 WARNING ext3 odoo.modules.module: Missing `author` key in manifest for 'arkzayed_18_realestate_development', defaulting to ''
+2026-11-23 23:17:14,453 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_realestate_development', defaulting to LGPL-3
+2026-11-23 23:17:16,110 283402 WARNING ext3 odoo.modules.module: The module isky_base_modification has an incompatible version, setting installable=False
+2026-11-23 23:17:16,112 283402 WARNING ext3 odoo.modules.module: The module isky_base_modification has an incompatible version, setting installable=False
+2026-11-23 23:17:16,136 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'isky_contract_template', defaulting to LGPL-3
+2026-11-23 23:17:16,139 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'isky_contract_template', defaulting to LGPL-3
+2026-11-23 23:17:16,149 283402 WARNING ext3 odoo.modules.module: The module isky_employee_custodies has an incompatible version, setting installable=False
+2026-11-23 23:17:16,152 283402 WARNING ext3 odoo.modules.module: The module isky_employee_custodies has an incompatible version, setting installable=False
+2026-11-23 23:17:16,178 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'isky_hr_egypt_allowances_application_contract', defaulting to LGPL-3
+2026-11-23 23:17:16,182 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'isky_hr_egypt_allowances_application_contract', defaulting to LGPL-3
+2026-11-23 23:17:16,198 283402 WARNING ext3 odoo.modules.module: The module isky_hr_egypt_employee has an incompatible version, setting installable=False
+2026-11-23 23:17:16,202 283402 WARNING ext3 odoo.modules.module: The module isky_hr_egypt_employee has an incompatible version, setting installable=False
+2026-11-23 23:17:16,258 283402 WARNING ext3 odoo.modules.module: The module ks_dashboard_ninja has an incompatible version, setting installable=False
+2026-11-23 23:17:16,262 283402 WARNING ext3 odoo.modules.module: The module ks_dashboard_ninja has an incompatible version, setting installable=False
+2026-11-23 23:17:21,570 283402 WARNING ext3 odoo.modules.module: The module report_xlsx has an incompatible version, setting installable=False
+2026-11-23 23:17:21,572 283402 WARNING ext3 odoo.modules.module: The module report_xlsx has an incompatible version, setting installable=False
+2026-11-23 23:17:21,842 283402 WARNING ext3 odoo.modules.module: The module simplify_access_management has an incompatible version, setting installable=False
+2026-11-23 23:17:21,844 283402 WARNING ext3 odoo.modules.module: The module simplify_access_management has an incompatible version, setting installable=False
+2026-11-23 23:17:23,819 283402 INFO ext3 odoo.modules.loading: loading 1 modules...
+2026-11-23 23:17:23,819 283402 INFO ext3 odoo.modules.loading: Loading module base (1/1)
+2026-11-23 23:17:23,965 283402 INFO ext3 odoo.registry: module base: creating or updating database tables
+2026-11-23 23:17:25,525 283402 INFO ext3 odoo.fields: Prepare computation of ir.module.module.menus_by_module in 1595 records
+2026-11-23 23:17:25,536 283402 INFO ext3 odoo.fields: Prepare computation of ir.module.module.reports_by_module in 1595 records
+2026-11-23 23:17:25,550 283402 INFO ext3 odoo.fields: Prepare computation of ir.module.module.views_by_module in 1595 records
+2026-11-23 23:17:26,105 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.user_id in 1 records
+2026-11-23 23:17:26,118 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.commercial_partner_id in 1 records
+2026-11-23 23:17:26,126 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.complete_name in 1 records
+2026-11-23 23:17:26,132 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.lang in 1 records
+2026-11-23 23:17:26,162 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.commercial_company_name in 1 records
+2026-11-23 23:17:26,168 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.properties in 1 records
+2026-11-23 23:17:26,197 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.partner_share in 1 records
+2026-11-23 23:17:26,349 283402 INFO ext3 odoo.fields: Prepare computation of res.currency.decimal_places in 1 records
+2026-11-23 23:17:26,511 283402 INFO ext3 odoo.fields: Prepare computation of res.company.company_details in 1 records
+2026-11-23 23:17:26,515 283402 INFO ext3 odoo.fields: Prepare computation of res.company.uses_default_logo in 1 records
+2026-11-23 23:17:26,521 283402 INFO ext3 odoo.models: Computing parent_path for table res_company...
+2026-11-23 23:17:26,709 283402 INFO ext3 odoo.fields: Prepare computation of res.users.signature in 1 records
+2026-11-23 23:17:26,713 283402 INFO ext3 odoo.fields: Prepare computation of res.users.share in 1 records
+2026-11-23 23:17:34,624 283402 INFO ext3 odoo.modules.loading: loading base/data/res.lang.csv
+2026-11-23 23:17:34,957 283402 INFO ext3 odoo.modules.loading: loading base/data/res_lang_data.xml
+2026-11-23 23:17:35,039 283402 INFO ext3 odoo.modules.loading: loading base/data/res_partner_data.xml
+2026-11-23 23:17:35,325 283402 INFO ext3 odoo.modules.loading: loading base/data/res_currency_data.xml
+2026-11-23 23:17:38,372 283402 INFO ext3 odoo.modules.loading: loading base/data/res_company_data.xml
+2026-11-23 23:17:38,504 283402 INFO ext3 odoo.modules.loading: loading base/data/res_users_data.xml
+2026-11-23 23:17:40,401 283402 INFO ext3 odoo.modules.loading: loading base/data/report_paperformat_data.xml
+2026-11-23 23:17:40,412 283402 INFO ext3 odoo.modules.loading: loading base/data/res_country_data.xml
+2026-11-23 23:17:43,394 283402 INFO ext3 odoo.modules.loading: loading base/data/clearing_label_data.xml
+2026-11-23 23:17:43,519 283402 INFO ext3 odoo.modules.loading: loading base/data/ir_demo_data.xml
+2026-11-23 23:17:43,580 283402 INFO ext3 odoo.modules.loading: loading base/security/base_groups.xml
+2026-11-23 23:17:45,018 283402 INFO ext3 odoo.addons.base.models.res_users: Group change: user 1 with IP n/a changed groups of user 3 who belonged to [] with changes [(<Command.LINK: 4>, 12, 0)]
+2026-11-23 23:17:45,360 283402 INFO ext3 odoo.modules.loading: loading base/wizard/wizard_ir_model_menu_create_views.xml
+2026-11-23 23:17:45,440 283402 INFO ext3 odoo.modules.loading: loading base/views/decimal_precision_views.xml
+2026-11-23 23:17:45,516 283402 INFO ext3 odoo.modules.loading: loading base/views/res_config_views.xml
+2026-11-23 23:17:45,547 283402 INFO ext3 odoo.modules.loading: loading base/data/res.country.state.csv
+2026-11-23 23:17:46,879 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_actions_views.xml
+2026-11-23 23:17:47,270 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_asset_views.xml
+2026-11-23 23:17:47,333 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_config_parameter_views.xml
+2026-11-23 23:17:47,406 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_cron_views.xml
+2026-11-23 23:17:47,530 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_cron_trigger_views.xml
+2026-11-23 23:17:47,612 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_filters_views.xml
+2026-11-23 23:17:47,717 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_mail_server_views.xml
+2026-11-23 23:17:47,808 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_model_views.xml
+2026-11-23 23:17:48,293 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_attachment_views.xml
+2026-11-23 23:17:48,381 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_access_views.xml
+2026-11-23 23:17:48,507 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_sequence_views.xml
+2026-11-23 23:17:48,608 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_ui_menu_views.xml
+2026-11-23 23:17:48,688 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_ui_view_views.xml
+2026-11-23 23:17:48,890 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_default_views.xml
+2026-11-23 23:17:48,969 283402 INFO ext3 odoo.modules.loading: loading base/data/ir_config_parameter_data.xml
+2026-11-23 23:17:48,988 283402 INFO ext3 odoo.modules.loading: loading base/data/ir_cron_data.xml
+2026-11-23 23:17:49,064 283402 INFO ext3 odoo.modules.loading: loading base/report/ir_model_report.xml
+2026-11-23 23:17:49,086 283402 INFO ext3 odoo.modules.loading: loading base/report/ir_model_templates.xml
+2026-11-23 23:17:49,137 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_logging_views.xml
+2026-11-23 23:17:49,237 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_qweb_widget_templates.xml
+2026-11-23 23:17:49,311 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_module_views.xml
+2026-11-23 23:17:49,484 283402 INFO ext3 odoo.modules.loading: loading base/data/ir_module_category_data.xml
+2026-11-23 23:17:49,678 283402 INFO ext3 odoo.modules.loading: loading base/data/ir_module_module.xml
+2026-11-23 23:17:49,995 283402 INFO ext3 odoo.modules.loading: loading base/report/ir_module_reports.xml
+2026-11-23 23:17:50,005 283402 INFO ext3 odoo.modules.loading: loading base/report/ir_module_report_templates.xml
+2026-11-23 23:17:50,021 283402 INFO ext3 odoo.modules.loading: loading base/wizard/base_module_update_views.xml
+2026-11-23 23:17:50,045 283402 INFO ext3 odoo.modules.loading: loading base/wizard/base_language_install_views.xml
+2026-11-23 23:17:50,078 283402 INFO ext3 odoo.modules.loading: loading base/wizard/base_import_language_views.xml
+2026-11-23 23:17:50,094 283402 INFO ext3 odoo.modules.loading: loading base/wizard/base_module_upgrade_views.xml
+2026-11-23 23:17:50,131 283402 INFO ext3 odoo.modules.loading: loading base/wizard/base_module_uninstall_views.xml
+2026-11-23 23:17:50,153 283402 INFO ext3 odoo.modules.loading: loading base/wizard/base_export_language_views.xml
+2026-11-23 23:17:50,189 283402 INFO ext3 odoo.modules.loading: loading base/wizard/base_partner_merge_views.xml
+2026-11-23 23:17:50,235 283402 INFO ext3 odoo.modules.loading: loading base/data/ir_demo_failure_data.xml
+2026-11-23 23:17:50,276 283402 INFO ext3 odoo.modules.loading: loading base/views/ir_profile_views.xml
+2026-11-23 23:17:50,416 283402 INFO ext3 odoo.modules.loading: loading base/views/res_company_views.xml
+2026-11-23 23:17:50,511 283402 INFO ext3 odoo.modules.loading: loading base/views/res_lang_views.xml
+2026-11-23 23:17:50,610 283402 INFO ext3 odoo.modules.loading: loading base/views/res_partner_views.xml
+2026-11-23 23:17:51,134 283402 INFO ext3 odoo.modules.loading: loading base/views/clearing_label_views.xml
+2026-11-23 23:17:51,164 283402 INFO ext3 odoo.modules.loading: loading base/views/res_partner_bank_views.xml
+2026-11-23 23:17:51,254 283402 INFO ext3 odoo.modules.loading: loading base/views/res_country_views.xml
+2026-11-23 23:17:51,329 283402 INFO ext3 odoo.modules.loading: loading base/views/res_country_group_views.xml
+2026-11-23 23:17:51,394 283402 INFO ext3 odoo.modules.loading: loading base/views/res_country_state_views.xml
+2026-11-23 23:17:51,458 283402 INFO ext3 odoo.modules.loading: loading base/views/res_currency_views.xml
+2026-11-23 23:17:51,646 283402 INFO ext3 odoo.modules.loading: loading base/views/res_groups_views.xml
+2026-11-23 23:17:51,894 283402 INFO ext3 odoo.modules.loading: loading base/views/res_users_views.xml
+2026-11-23 23:17:52,305 283402 INFO ext3 odoo.modules.loading: loading base/views/res_users_apikeys_views.xml
+2026-11-23 23:17:52,345 283402 INFO ext3 odoo.modules.loading: loading base/views/res_device_views.xml
+2026-11-23 23:17:52,481 283402 INFO ext3 odoo.modules.loading: loading base/views/res_users_identitycheck_views.xml
+2026-11-23 23:17:52,511 283402 INFO ext3 odoo.modules.loading: loading base/views/res_config_settings_views.xml
+2026-11-23 23:17:52,543 283402 INFO ext3 odoo.modules.loading: loading base/views/report_paperformat_views.xml
+2026-11-23 23:17:52,612 283402 INFO ext3 odoo.modules.loading: loading base/data/ir_action_data.xml
+2026-11-23 23:17:52,652 283402 INFO ext3 odoo.modules.loading: loading base/data/website.xml
+2026-11-23 23:17:52,680 283402 INFO ext3 odoo.modules.loading: loading base/views/base_menus.xml
+2026-11-23 23:17:53,690 283402 INFO ext3 odoo.modules.loading: loading base/security/ir.access.csv
+2026-11-23 23:17:55,082 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:17:55,238 283402 INFO ext3 odoo.modules.loading: Module base loaded in 31.42s, 8596 queries (+8596 other)
+2026-11-23 23:17:55,238 283402 INFO ext3 odoo.modules.loading: 1 modules loaded in 31.42s, 8596 queries (+8596 extra)
+2026-11-23 23:17:55,252 283402 INFO ext3 odoo.modules.loading: updating modules list
+2026-11-23 23:17:55,257 283402 INFO ext3 odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a
+2026-11-23 23:17:56,019 283402 WARNING ext3 odoo.modules.module: The module advanced_web_domain_widget has an incompatible version, setting installable=False
+2026-11-23 23:17:56,083 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_contact_customization', defaulting to LGPL-3
+2026-11-23 23:17:56,084 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_realestate_developer_crm', defaulting to LGPL-3
+2026-11-23 23:17:56,085 283402 WARNING ext3 odoo.modules.module: Missing `author` key in manifest for 'arkzayed_18_realestate_development', defaulting to ''
+2026-11-23 23:17:56,085 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'arkzayed_18_realestate_development', defaulting to LGPL-3
+2026-11-23 23:17:56,299 283402 WARNING ext3 odoo.modules.module: The module isky_base_modification has an incompatible version, setting installable=False
+2026-11-23 23:17:56,300 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'isky_contract_template', defaulting to LGPL-3
+2026-11-23 23:17:56,301 283402 WARNING ext3 odoo.modules.module: The module isky_employee_custodies has an incompatible version, setting installable=False
+2026-11-23 23:17:56,303 283402 WARNING ext3 odoo.modules.module: Missing `license` key in manifest for 'isky_hr_egypt_allowances_application_contract', defaulting to LGPL-3
+2026-11-23 23:17:56,304 283402 WARNING ext3 odoo.modules.module: The module isky_hr_egypt_employee has an incompatible version, setting installable=False
+2026-11-23 23:17:56,312 283402 WARNING ext3 odoo.modules.module: The module ks_dashboard_ninja has an incompatible version, setting installable=False
+2026-11-23 23:17:57,446 283402 WARNING ext3 odoo.modules.module: The module report_xlsx has an incompatible version, setting installable=False
+2026-11-23 23:17:57,512 283402 WARNING ext3 odoo.modules.module: The module simplify_access_management has an incompatible version, setting installable=False
+2026-11-23 23:17:57,947 283402 INFO ext3 odoo.addons.base.models.ir_module: ALLOW access to module.button_install on ['iSky Contractor Extracts'] to user __system__ #1 via n/a
+2026-11-23 23:17:58,098 283402 INFO ext3 odoo.modules.loading: loading 39 modules...
+2026-11-23 23:17:58,098 283402 INFO ext3 odoo.modules.loading: Loading module base_report_wkhtmltox (2/39)
+2026-11-23 23:17:58,109 283402 INFO ext3 odoo.registry: module base_report_wkhtmltox: creating or updating database tables
+2026-11-23 23:17:58,172 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:17:58,178 283402 INFO ext3 odoo.modules.loading: Module base_report_wkhtmltox loaded in 0.08s, 44 queries (+44 other)
+2026-11-23 23:17:58,179 283402 INFO ext3 odoo.modules.loading: Loading module rpc (3/39)
+2026-11-23 23:17:58,228 283402 INFO ext3 odoo.registry: Caches invalidated, signaling through the database: ['default', 'stable']
+2026-11-23 23:17:58,233 283402 INFO ext3 odoo.modules.loading: Module rpc loaded in 0.05s, 12 queries (+12 other)
+2026-11-23 23:17:58,233 283402 INFO ext3 odoo.modules.loading: Loading module web (4/39)
+2026-11-23 23:17:58,302 283402 INFO ext3 odoo.registry: module web: creating or updating database tables
+2026-11-23 23:18:00,156 283402 INFO ext3 odoo.modules.loading: loading web/views/webclient_templates.xml
+2026-11-23 23:18:00,484 283402 INFO ext3 odoo.modules.loading: loading web/views/report_templates.xml
+2026-11-23 23:18:01,171 283402 INFO ext3 odoo.modules.loading: loading web/views/base_document_layout_views.xml
+2026-11-23 23:18:01,272 283402 INFO ext3 odoo.modules.loading: loading web/views/partner_view.xml
+2026-11-23 23:18:01,344 283402 INFO ext3 odoo.modules.loading: loading web/views/speedscope_template.xml
+2026-11-23 23:18:01,386 283402 INFO ext3 odoo.modules.loading: loading web/views/memory_template.xml
+2026-11-23 23:18:01,415 283402 INFO ext3 odoo.modules.loading: loading web/views/speedscope_config_wizard.xml
+2026-11-23 23:18:01,452 283402 INFO ext3 odoo.modules.loading: loading web/views/neutralize_views.xml
+2026-11-23 23:18:01,498 283402 INFO ext3 odoo.modules.loading: loading web/views/ir_ui_view_views.xml
+2026-11-23 23:18:01,560 283402 INFO ext3 odoo.modules.loading: loading web/data/ir_attachment.xml
+2026-11-23 23:18:01,581 283402 INFO ext3 odoo.modules.loading: loading web/data/report_layout.xml
+2026-11-23 23:18:01,828 283402 INFO ext3 odoo.modules.loading: loading web/security/ir.access.csv
+2026-11-23 23:18:02,398 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:02,472 283402 INFO ext3 odoo.modules.loading: Module web loaded in 4.24s, 1384 queries (+1384 other)
+2026-11-23 23:18:02,472 283402 INFO ext3 odoo.modules.loading: Loading module api_doc (5/39)
+2026-11-23 23:18:02,502 283402 INFO ext3 odoo.registry: module api_doc: creating or updating database tables
+2026-11-23 23:18:02,617 283402 INFO ext3 odoo.modules.loading: loading api_doc/security/res_groups.xml
+2026-11-23 23:18:02,847 283402 INFO ext3 odoo.modules.loading: loading api_doc/views/docclient.xml
+2026-11-23 23:18:02,926 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:02,936 283402 INFO ext3 odoo.modules.loading: Module api_doc loaded in 0.46s, 91 queries (+91 other)
+2026-11-23 23:18:02,937 283402 INFO ext3 odoo.modules.loading: Loading module auth_totp (6/39)
+2026-11-23 23:18:03,060 283402 INFO ext3 odoo.registry: module auth_totp: creating or updating database tables
+2026-11-23 23:18:03,504 283402 INFO ext3 odoo.modules.loading: loading auth_totp/data/ir_action_data.xml
+2026-11-23 23:18:03,607 283402 INFO ext3 odoo.modules.loading: loading auth_totp/views/res_users_views.xml
+2026-11-23 23:18:03,817 283402 INFO ext3 odoo.modules.loading: loading auth_totp/views/templates.xml
+2026-11-23 23:18:03,840 283402 INFO ext3 odoo.modules.loading: loading auth_totp/wizard/auth_totp_wizard_views.xml
+2026-11-23 23:18:03,865 283402 INFO ext3 odoo.modules.loading: loading auth_totp/security/ir.access.csv
+2026-11-23 23:18:04,016 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:04,029 283402 INFO ext3 odoo.modules.loading: Module auth_totp loaded in 1.09s, 208 queries (+208 other)
+2026-11-23 23:18:04,029 283402 INFO ext3 odoo.modules.loading: Loading module base_import (7/39)
+2026-11-23 23:18:04,122 283402 INFO ext3 odoo.registry: module base_import: creating or updating database tables
+2026-11-23 23:18:05,818 283402 INFO ext3 odoo.modules.loading: loading base_import/security/ir.access.csv
+2026-11-23 23:18:06,352 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:06,359 283402 INFO ext3 odoo.modules.loading: Module base_import loaded in 2.33s, 1123 queries (+1123 other)
+2026-11-23 23:18:06,359 283402 INFO ext3 odoo.modules.loading: Loading module base_import_module (8/39)
+2026-11-23 23:18:06,401 283402 INFO ext3 odoo.registry: module base_import_module: creating or updating database tables
+2026-11-23 23:18:06,795 283402 INFO ext3 odoo.modules.loading: loading base_import_module/views/base_import_module_view.xml
+2026-11-23 23:18:06,933 283402 INFO ext3 odoo.modules.loading: loading base_import_module/views/ir_module_views.xml
+2026-11-23 23:18:07,109 283402 INFO ext3 odoo.modules.loading: loading base_import_module/security/ir.access.csv
+2026-11-23 23:18:07,272 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:07,288 283402 INFO ext3 odoo.modules.loading: Module base_import_module loaded in 0.93s, 172 queries (+172 other)
+2026-11-23 23:18:07,288 283402 INFO ext3 odoo.modules.loading: Loading module base_setup (9/39)
+2026-11-23 23:18:07,350 283402 INFO ext3 odoo.registry: module base_setup: creating or updating database tables
+2026-11-23 23:18:07,612 283402 INFO ext3 odoo.modules.loading: loading base_setup/data/base_setup_data.xml
+2026-11-23 23:18:07,641 283402 INFO ext3 odoo.modules.loading: loading base_setup/views/res_config_settings_views.xml
+2026-11-23 23:18:07,828 283402 INFO ext3 odoo.modules.loading: loading base_setup/views/res_partner_views.xml
+2026-11-23 23:18:07,965 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:07,976 283402 INFO ext3 odoo.modules.loading: Module base_setup loaded in 0.69s, 154 queries (+154 other)
+2026-11-23 23:18:07,976 283402 INFO ext3 odoo.modules.loading: Loading module bus (10/39)
+2026-11-23 23:18:08,136 283402 INFO ext3 odoo.registry: module bus: creating or updating database tables
+2026-11-23 23:18:08,687 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:08,736 283402 INFO ext3 odoo.modules.loading: Module bus loaded in 0.76s, 128 queries (+128 other)
+2026-11-23 23:18:08,737 283402 INFO ext3 odoo.modules.loading: Loading module mysubscription (11/39)
+2026-11-23 23:18:08,770 283402 INFO ext3 odoo.registry: module mysubscription: creating or updating database tables
+2026-11-23 23:18:08,809 283402 INFO ext3 odoo.modules.loading: loading mysubscription/data/ir_config_parameter_data.xml
+2026-11-23 23:18:08,819 283402 INFO ext3 odoo.modules.loading: loading mysubscription/views/menus.xml
+2026-11-23 23:18:08,844 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:08,848 283402 INFO ext3 odoo.modules.loading: Module mysubscription loaded in 0.11s, 36 queries (+36 other)
+2026-11-23 23:18:08,848 283402 INFO ext3 odoo.modules.loading: Loading module web_cohort (12/39)
+2026-11-23 23:18:08,922 283402 INFO ext3 odoo.registry: module web_cohort: creating or updating database tables
+2026-11-23 23:18:11,217 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:11,231 283402 INFO ext3 odoo.modules.loading: Module web_cohort loaded in 2.38s, 836 queries (+836 other)
+2026-11-23 23:18:11,231 283402 INFO ext3 odoo.modules.loading: Loading module web_gantt (13/39)
+2026-11-23 23:18:11,467 283402 INFO ext3 odoo.registry: module web_gantt: creating or updating database tables
+2026-11-23 23:18:13,737 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:13,743 283402 INFO ext3 odoo.modules.loading: Module web_gantt loaded in 2.51s, 836 queries (+836 other)
+2026-11-23 23:18:13,744 283402 INFO ext3 odoo.modules.loading: Loading module web_grid (14/39)
+2026-11-23 23:18:13,923 283402 INFO ext3 odoo.registry: module web_grid: creating or updating database tables
+2026-11-23 23:18:16,266 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:16,275 283402 INFO ext3 odoo.modules.loading: Module web_grid loaded in 2.53s, 836 queries (+836 other)
+2026-11-23 23:18:16,275 283402 INFO ext3 odoo.modules.loading: Loading module web_tour (15/39)
+2026-11-23 23:18:16,339 283402 INFO ext3 odoo.registry: module web_tour: creating or updating database tables
+2026-11-23 23:18:16,358 283402 INFO ext3 odoo.fields: Prepare computation of res.users.tour_enabled in 4 records
+2026-11-23 23:18:16,808 283402 INFO ext3 odoo.modules.loading: loading web_tour/views/tour_views.xml
+2026-11-23 23:18:17,021 283402 INFO ext3 odoo.modules.loading: loading web_tour/security/ir.access.csv
+2026-11-23 23:18:17,214 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:17,232 283402 INFO ext3 odoo.modules.loading: Module web_tour loaded in 0.96s, 206 queries (+206 other)
+2026-11-23 23:18:17,233 283402 INFO ext3 odoo.modules.loading: Loading module auth_passkey (16/39)
+2026-11-23 23:18:17,440 283402 INFO ext3 odoo.registry: module auth_passkey: creating or updating database tables
+2026-11-23 23:18:17,760 283402 INFO ext3 odoo.modules.loading: loading auth_passkey/views/auth_passkey_key_views.xml
+2026-11-23 23:18:17,894 283402 INFO ext3 odoo.modules.loading: loading auth_passkey/views/auth_passkey_login_templates.xml
+2026-11-23 23:18:17,978 283402 INFO ext3 odoo.modules.loading: loading auth_passkey/views/res_users_identitycheck_views.xml
+2026-11-23 23:18:18,038 283402 INFO ext3 odoo.modules.loading: loading auth_passkey/views/res_users_views.xml
+2026-11-23 23:18:18,149 283402 INFO ext3 odoo.modules.loading: loading auth_passkey/security/ir.access.csv
+2026-11-23 23:18:18,324 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:18,335 283402 INFO ext3 odoo.modules.loading: Module auth_passkey loaded in 1.10s, 214 queries (+214 other)
+2026-11-23 23:18:18,335 283402 INFO ext3 odoo.modules.loading: Loading module html_editor (17/39)
+2026-11-23 23:18:18,587 283402 WARNING ext3 odoo.addons.mail.controllers.attachment: markdown2 is not installed, markdown will not be rendered
+2026-11-23 23:18:18,672 283402 INFO ext3 odoo.registry: module html_editor: creating or updating database tables
+2026-11-23 23:18:19,936 283402 INFO ext3 odoo.modules.loading: loading html_editor/security/ir.access.csv
+2026-11-23 23:18:20,272 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:20,291 283402 INFO ext3 odoo.modules.loading: Module html_editor loaded in 1.96s, 1220 queries (+1220 other)
+2026-11-23 23:18:20,292 283402 INFO ext3 odoo.modules.loading: Loading module iap (18/39)
+2026-11-23 23:18:20,339 283402 INFO ext3 odoo.registry: module iap: creating or updating database tables
+2026-11-23 23:18:20,910 283402 INFO ext3 odoo.modules.loading: loading iap/data/services.xml
+2026-11-23 23:18:20,922 283402 INFO ext3 odoo.modules.loading: loading iap/views/iap_views.xml
+2026-11-23 23:18:21,001 283402 INFO ext3 odoo.modules.loading: loading iap/views/res_config_settings.xml
+2026-11-23 23:18:21,028 283402 INFO ext3 odoo.modules.loading: loading iap/views/res_users_views.xml
+2026-11-23 23:18:21,043 283402 INFO ext3 odoo.modules.loading: loading iap/security/ir.access.csv
+2026-11-23 23:18:21,116 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:21,122 283402 INFO ext3 odoo.modules.loading: Module iap loaded in 0.83s, 243 queries (+243 other)
+2026-11-23 23:18:21,122 283402 INFO ext3 odoo.modules.loading: Loading module web_enterprise (19/39)
+2026-11-23 23:18:21,153 283402 INFO ext3 odoo.registry: module web_enterprise: creating or updating database tables
+2026-11-23 23:18:21,165 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.contact_address_complete in 5 records
+2026-11-23 23:18:21,282 283402 INFO ext3 odoo.modules.loading: loading web_enterprise/views/webclient_templates.xml
+2026-11-23 23:18:21,313 283402 INFO ext3 odoo.modules.loading: loading web_enterprise/views/res_config_settings.xml
+2026-11-23 23:18:21,359 283402 INFO ext3 odoo.modules.loading: loading web_enterprise/views/res_users_views.xml
+2026-11-23 23:18:21,424 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:21,429 283402 INFO ext3 odoo.modules.loading: Module web_enterprise loaded in 0.31s, 156 queries (+156 other)
+2026-11-23 23:18:21,429 283402 INFO ext3 odoo.modules.loading: Loading module mail (20/39)
+2026-11-23 23:18:21,570 283402 INFO ext3 odoo.registry: module mail: creating or updating database tables
+2026-11-23 23:18:22,829 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.partner_ids
+2026-11-23 23:18:22,847 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_user_id in 9 records
+2026-11-23 23:18:22,851 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_type_id in 9 records
+2026-11-23 23:18:22,854 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.template_id in 9 records
+2026-11-23 23:18:22,858 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_plan_id in 9 records
+2026-11-23 23:18:22,861 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_date_deadline_range in 9 records
+2026-11-23 23:18:22,865 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_role_id in 9 records
+2026-11-23 23:18:22,868 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_summary in 9 records
+2026-11-23 23:18:22,872 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.followers_type in 9 records
+2026-11-23 23:18:22,875 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.followers_partner_field_name in 9 records
+2026-11-23 23:18:22,878 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_date_deadline_range_type in 9 records
+2026-11-23 23:18:22,882 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_user_type in 9 records
+2026-11-23 23:18:22,886 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.activity_user_field_name in 9 records
+2026-11-23 23:18:22,890 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.log_note_note in 9 records
+2026-11-23 23:18:22,896 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.mail_post_autofollow in 9 records
+2026-11-23 23:18:23,809 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.email_normalized in 5 records
+2026-11-23 23:18:23,857 283402 INFO ext3 odoo.fields: Prepare computation of mail.compose.message.attachment_ids
+2026-11-23 23:18:23,864 283402 INFO ext3 odoo.fields: Prepare computation of mail.compose.message.partner_ids
+2026-11-23 23:18:23,871 283402 INFO ext3 odoo.fields: Prepare computation of mail.compose.message.partner_cc_ids
+2026-11-23 23:18:23,897 283402 INFO ext3 odoo.fields: Prepare computation of mail.activity.schedule.plan_available_ids
+2026-11-23 23:18:31,355 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_groups.xml
+2026-11-23 23:18:32,022 283402 INFO ext3 odoo.modules.loading: loading mail/wizard/mail_activity_schedule_views.xml
+2026-11-23 23:18:32,153 283402 INFO ext3 odoo.modules.loading: loading mail/wizard/mail_blacklist_remove_views.xml
+2026-11-23 23:18:32,183 283402 INFO ext3 odoo.modules.loading: loading mail/wizard/mail_compose_message_views.xml
+2026-11-23 23:18:32,294 283402 INFO ext3 odoo.modules.loading: loading mail/wizard/mail_template_preview_views.xml
+2026-11-23 23:18:32,354 283402 INFO ext3 odoo.modules.loading: loading mail/wizard/mail_followers_edit_views.xml
+2026-11-23 23:18:32,413 283402 INFO ext3 odoo.modules.loading: loading mail/wizard/mail_template_reset_views.xml
+2026-11-23 23:18:32,463 283402 INFO ext3 odoo.modules.loading: loading mail/views/fetchmail_views.xml
+2026-11-23 23:18:32,567 283402 INFO ext3 odoo.modules.loading: loading mail/views/ir_access_views.xml
+2026-11-23 23:18:32,615 283402 INFO ext3 odoo.modules.loading: loading mail/views/ir_cron_views.xml
+2026-11-23 23:18:32,676 283402 INFO ext3 odoo.modules.loading: loading mail/views/ir_filters_views.xml
+2026-11-23 23:18:32,820 283402 INFO ext3 odoo.modules.loading: loading mail/views/ir_mail_server_views.xml
+2026-11-23 23:18:32,865 283402 INFO ext3 odoo.modules.loading: loading mail/views/ir_ui_view_views.xml
+2026-11-23 23:18:32,911 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_message_subtype_views.xml
+2026-11-23 23:18:33,000 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_notification_views.xml
+2026-11-23 23:18:33,065 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_message_views.xml
+2026-11-23 23:18:33,275 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_message_schedule_views.xml
+2026-11-23 23:18:33,356 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_mail_views.xml
+2026-11-23 23:18:33,514 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_followers_views.xml
+2026-11-23 23:18:33,590 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_ice_server_views.xml
+2026-11-23 23:18:33,723 283402 INFO ext3 odoo.modules.loading: loading mail/views/discuss_category_views.xml
+2026-11-23 23:18:33,839 283402 INFO ext3 odoo.modules.loading: loading mail/views/discuss_channel_member_views.xml
+2026-11-23 23:18:33,908 283402 INFO ext3 odoo.modules.loading: loading mail/views/discuss_channel_rtc_session_views.xml
+2026-11-23 23:18:33,996 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_link_preview_views.xml
+2026-11-23 23:18:34,122 283402 INFO ext3 odoo.modules.loading: loading mail/views/discuss/discuss_gif_favorite_views.xml
+2026-11-23 23:18:34,183 283402 INFO ext3 odoo.modules.loading: loading mail/views/discuss_channel_views.xml
+2026-11-23 23:18:34,431 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_canned_response_views.xml
+2026-11-23 23:18:34,613 283402 INFO ext3 odoo.modules.loading: loading mail/views/res_role_views.xml
+2026-11-23 23:18:34,707 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_activity_views.xml
+2026-11-23 23:18:35,333 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_activity_plan_views.xml
+2026-11-23 23:18:35,483 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_activity_plan_template_views.xml
+2026-11-23 23:18:35,522 283402 INFO ext3 odoo.modules.loading: loading mail/views/res_config_settings_views.xml
+2026-11-23 23:18:35,622 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_templates_chatter.xml
+2026-11-23 23:18:35,768 283402 INFO ext3 odoo.modules.loading: loading mail/data/ir_config_parameter_data.xml
+2026-11-23 23:18:35,812 283402 INFO ext3 odoo.modules.loading: loading mail/data/res_partner_data.xml
+2026-11-23 23:18:36,326 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_message_subtype_data.xml
+2026-11-23 23:18:36,384 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_templates_email_layouts.xml
+2026-11-23 23:18:36,484 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_templates_mailgateway.xml
+2026-11-23 23:18:36,584 283402 INFO ext3 odoo.modules.loading: loading mail/data/discuss_channel_data.xml
+2026-11-23 23:18:36,877 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_activity_type_data.xml
+2026-11-23 23:18:36,951 283402 INFO ext3 odoo.modules.loading: loading mail/data/security_notifications_templates.xml
+2026-11-23 23:18:36,983 283402 INFO ext3 odoo.modules.loading: loading mail/data/ir_cron_data.xml
+2026-11-23 23:18:37,906 283402 INFO ext3 odoo.modules.loading: loading mail/data/ir_actions_data.xml
+2026-11-23 23:18:37,943 283402 INFO ext3 odoo.modules.loading: loading mail/views/discuss_public_templates.xml
+2026-11-23 23:18:37,972 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_alias_domain_views.xml
+2026-11-23 23:18:38,110 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_alias_views.xml
+2026-11-23 23:18:38,236 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_attachment_views.xml
+2026-11-23 23:18:38,274 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_gateway_allowed_views.xml
+2026-11-23 23:18:38,355 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_guest_views.xml
+2026-11-23 23:18:38,427 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_message_reaction_views.xml
+2026-11-23 23:18:38,506 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_templates_public.xml
+2026-11-23 23:18:38,556 283402 INFO ext3 odoo.modules.loading: loading mail/views/res_users_views.xml
+2026-11-23 23:18:38,777 283402 INFO ext3 odoo.modules.loading: loading mail/views/res_users_settings_views.xml
+2026-11-23 23:18:38,809 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_template_views.xml
+2026-11-23 23:18:38,853 283402 INFO ext3 odoo.modules.loading: loading mail/views/ir_actions_server_views.xml
+2026-11-23 23:18:38,889 283402 INFO ext3 odoo.modules.loading: loading mail/views/ir_model_views.xml
+2026-11-23 23:18:39,025 283402 INFO ext3 odoo.modules.loading: loading mail/views/res_partner_views.xml
+2026-11-23 23:18:39,357 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_blacklist_views.xml
+2026-11-23 23:18:39,453 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_menus.xml
+2026-11-23 23:18:40,334 283402 INFO ext3 odoo.modules.loading: loading mail/views/discuss/discuss_call_history_views.xml
+2026-11-23 23:18:40,446 283402 INFO ext3 odoo.modules.loading: loading mail/views/res_company_views.xml
+2026-11-23 23:18:40,493 283402 INFO ext3 odoo.modules.loading: loading mail/views/mail_scheduled_message_views.xml
+2026-11-23 23:18:40,530 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_canned_response_data.xml
+2026-11-23 23:18:40,579 283402 INFO ext3 odoo.modules.loading: loading mail/data/mail_templates_invite.xml
+2026-11-23 23:18:40,647 283402 INFO ext3 odoo.modules.loading: loading mail/data/web_tour_tour.xml
+2026-11-23 23:18:40,669 283402 INFO ext3 odoo.modules.loading: loading mail/security/ir.access.csv
+2026-11-23 23:18:42,652 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:42,926 283402 INFO ext3 odoo.modules.loading: Module mail loaded in 21.50s, 5588 queries (+5589 other)
+2026-11-23 23:18:42,926 283402 INFO ext3 odoo.modules.loading: Loading module web_map (21/39)
+2026-11-23 23:18:43,198 283402 INFO ext3 odoo.registry: module web_map: creating or updating database tables
+2026-11-23 23:18:47,015 283402 INFO ext3 odoo.modules.loading: loading web_map/views/res_partner_views.xml
+2026-11-23 23:18:47,386 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:47,397 283402 INFO ext3 odoo.modules.loading: Module web_map loaded in 4.47s, 1397 queries (+1397 other)
+2026-11-23 23:18:47,397 283402 INFO ext3 odoo.modules.loading: Loading module web_mobile (22/39)
+2026-11-23 23:18:47,462 283402 INFO ext3 odoo.registry: module web_mobile: creating or updating database tables
+2026-11-23 23:18:47,786 283402 INFO ext3 odoo.modules.loading: loading web_mobile/views/views.xml
+2026-11-23 23:18:47,993 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:48,009 283402 INFO ext3 odoo.modules.loading: Module web_mobile loaded in 0.61s, 96 queries (+96 other)
+2026-11-23 23:18:48,010 283402 INFO ext3 odoo.modules.loading: Loading module web_unsplash (23/39)
+2026-11-23 23:18:48,079 283402 INFO ext3 odoo.registry: module web_unsplash: creating or updating database tables
+2026-11-23 23:18:48,352 283402 INFO ext3 odoo.modules.loading: loading web_unsplash/views/res_config_settings_view.xml
+2026-11-23 23:18:48,595 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:48,603 283402 INFO ext3 odoo.modules.loading: Module web_unsplash loaded in 0.59s, 114 queries (+114 other)
+2026-11-23 23:18:48,603 283402 INFO ext3 odoo.modules.loading: Loading module ai_auto_install (24/39)
+2026-11-23 23:18:48,619 283402 WARNING ext3 odoo.addons.ai.utils.custom_markdown: The library 'markdown2' is missing, cannot render markdown elements.
+2026-11-23 23:18:48,789 283402 INFO ext3 odoo.registry: Caches invalidated, signaling through the database: ['default', 'stable']
+2026-11-23 23:18:48,796 283402 INFO ext3 odoo.modules.loading: Module ai_auto_install loaded in 0.19s, 17 queries (+17 other)
+2026-11-23 23:18:48,796 283402 INFO ext3 odoo.modules.loading: Loading module auth_signup (25/39)
+2026-11-23 23:18:48,869 283402 INFO ext3 odoo.registry: module auth_signup: creating or updating database tables
+2026-11-23 23:18:49,143 283402 INFO ext3 odoo.modules.loading: loading auth_signup/data/ir_config_parameter_data.xml
+2026-11-23 23:18:49,194 283402 INFO ext3 odoo.modules.loading: loading auth_signup/data/ir_cron_data.xml
+2026-11-23 23:18:49,464 283402 INFO ext3 odoo.modules.loading: loading auth_signup/data/mail_template_data.xml
+2026-11-23 23:18:49,767 283402 INFO ext3 odoo.modules.loading: loading auth_signup/views/res_config_settings_views.xml
+2026-11-23 23:18:49,887 283402 INFO ext3 odoo.modules.loading: loading auth_signup/views/res_users_views.xml
+2026-11-23 23:18:50,134 283402 INFO ext3 odoo.modules.loading: loading auth_signup/views/auth_signup_login_templates.xml
+2026-11-23 23:18:50,210 283402 INFO ext3 odoo.modules.loading: loading auth_signup/views/auth_signup_templates_email.xml
+2026-11-23 23:18:50,220 283402 INFO ext3 odoo.modules.loading: loading auth_signup/views/webclient_templates.xml
+2026-11-23 23:18:50,272 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:50,278 283402 INFO ext3 odoo.modules.loading: Module auth_signup loaded in 1.48s, 268 queries (+268 other)
+2026-11-23 23:18:50,279 283402 INFO ext3 odoo.modules.loading: Loading module auth_totp_mail (26/39)
+2026-11-23 23:18:50,323 283402 INFO ext3 odoo.registry: module auth_totp_mail: creating or updating database tables
+2026-11-23 23:18:50,477 283402 INFO ext3 odoo.modules.loading: loading auth_totp_mail/data/ir_action_data.xml
+2026-11-23 23:18:50,686 283402 INFO ext3 odoo.modules.loading: loading auth_totp_mail/data/mail_template_data.xml
+2026-11-23 23:18:50,854 283402 INFO ext3 odoo.modules.loading: loading auth_totp_mail/data/security_notifications_template.xml
+2026-11-23 23:18:50,894 283402 INFO ext3 odoo.modules.loading: loading auth_totp_mail/views/res_config_settings_views.xml
+2026-11-23 23:18:51,057 283402 INFO ext3 odoo.modules.loading: loading auth_totp_mail/views/res_users_views.xml
+2026-11-23 23:18:51,183 283402 INFO ext3 odoo.modules.loading: loading auth_totp_mail/views/templates.xml
+2026-11-23 23:18:51,269 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:51,282 283402 INFO ext3 odoo.modules.loading: Module auth_totp_mail loaded in 1.00s, 199 queries (+199 other)
+2026-11-23 23:18:51,283 283402 INFO ext3 odoo.modules.loading: Loading module base_install_request (27/39)
+2026-11-23 23:18:51,322 283402 INFO ext3 odoo.registry: module base_install_request: creating or updating database tables
+2026-11-23 23:18:51,652 283402 INFO ext3 odoo.modules.loading: loading base_install_request/wizard/base_module_install_request_views.xml
+2026-11-23 23:18:51,799 283402 INFO ext3 odoo.modules.loading: loading base_install_request/data/mail_templates.xml
+2026-11-23 23:18:51,824 283402 INFO ext3 odoo.modules.loading: loading base_install_request/data/mail_templates_module_install.xml
+2026-11-23 23:18:51,855 283402 INFO ext3 odoo.modules.loading: loading base_install_request/views/ir_module_module_views.xml
+2026-11-23 23:18:51,940 283402 INFO ext3 odoo.modules.loading: loading base_install_request/security/ir.access.csv
+2026-11-23 23:18:52,277 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:52,284 283402 INFO ext3 odoo.modules.loading: Module base_install_request loaded in 1.00s, 187 queries (+187 other)
+2026-11-23 23:18:52,284 283402 INFO ext3 odoo.modules.loading: Loading module google_gmail (28/39)
+2026-11-23 23:18:52,369 283402 INFO ext3 odoo.registry: module google_gmail: creating or updating database tables
+2026-11-23 23:18:52,656 283402 INFO ext3 odoo.modules.loading: loading google_gmail/views/fetchmail_server_views.xml
+2026-11-23 23:18:52,812 283402 INFO ext3 odoo.modules.loading: loading google_gmail/views/ir_mail_server_views.xml
+2026-11-23 23:18:52,860 283402 INFO ext3 odoo.modules.loading: loading google_gmail/views/res_config_settings_views.xml
+2026-11-23 23:18:53,018 283402 INFO ext3 odoo.modules.loading: loading google_gmail/views/templates.xml
+2026-11-23 23:18:53,106 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:53,115 283402 INFO ext3 odoo.modules.loading: Module google_gmail loaded in 0.83s, 148 queries (+148 other)
+2026-11-23 23:18:53,115 283402 INFO ext3 odoo.modules.loading: Loading module iap_mail (29/39)
+2026-11-23 23:18:53,149 283402 INFO ext3 odoo.registry: module iap_mail: creating or updating database tables
+2026-11-23 23:18:53,321 283402 INFO ext3 odoo.modules.loading: loading iap_mail/data/mail_templates.xml
+2026-11-23 23:18:53,386 283402 INFO ext3 odoo.modules.loading: loading iap_mail/views/iap_views.xml
+2026-11-23 23:18:53,554 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:53,562 283402 INFO ext3 odoo.modules.loading: Module iap_mail loaded in 0.45s, 77 queries (+77 other)
+2026-11-23 23:18:53,562 283402 INFO ext3 odoo.modules.loading: Loading module isky_extracting_solution (30/39)
+2026-11-23 23:18:53,658 283402 INFO ext3 odoo.registry: module isky_extracting_solution: creating or updating database tables
+2026-11-23 23:18:54,605 283402 INFO ext3 odoo.modules.loading: loading isky_extracting_solution/security/extract_security.xml
+2026-11-23 23:18:55,136 283402 INFO ext3 odoo.modules.loading: loading isky_extracting_solution/security/ir.access.csv
+2026-11-23 23:18:55,424 283402 INFO ext3 odoo.modules.loading: loading isky_extracting_solution/data/extract_deduction_type_data.xml
+2026-11-23 23:18:55,498 283402 INFO ext3 odoo.modules.loading: loading isky_extracting_solution/views/views.xml
+2026-11-23 23:18:55,937 283402 INFO ext3 odoo.modules.loading: loading isky_extracting_solution/wizard/extract_line_create_wizard_views.xml
+2026-11-23 23:18:56,058 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:56,072 283402 INFO ext3 odoo.modules.loading: Module isky_extracting_solution loaded in 2.51s, 523 queries (+523 other)
+2026-11-23 23:18:56,073 283402 INFO ext3 odoo.modules.loading: Loading module mail_bot (31/39)
+2026-11-23 23:18:56,141 283402 INFO ext3 odoo.registry: module mail_bot: creating or updating database tables
+2026-11-23 23:18:56,414 283402 INFO ext3 odoo.modules.loading: loading mail_bot/views/res_users_views.xml
+2026-11-23 23:18:56,583 283402 INFO ext3 odoo.modules.loading: loading mail_bot/data/mailbot_data.xml
+2026-11-23 23:18:56,714 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:56,718 283402 INFO ext3 odoo.modules.loading: Module mail_bot loaded in 0.65s, 128 queries (+128 other)
+2026-11-23 23:18:56,718 283402 INFO ext3 odoo.modules.loading: Loading module mail_enterprise (32/39)
+2026-11-23 23:18:56,730 283402 INFO ext3 odoo.registry: module mail_enterprise: creating or updating database tables
+2026-11-23 23:18:57,059 283402 INFO ext3 odoo.modules.loading: loading mail_enterprise/views/res_group_functional_views.xml
+2026-11-23 23:18:57,250 283402 INFO ext3 odoo.modules.loading: loading mail_enterprise/security/ir.access.csv
+2026-11-23 23:18:57,539 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:57,554 283402 INFO ext3 odoo.modules.loading: Module mail_enterprise loaded in 0.84s, 148 queries (+148 other)
+2026-11-23 23:18:57,555 283402 INFO ext3 odoo.modules.loading: Loading module microsoft_outlook (33/39)
+2026-11-23 23:18:57,646 283402 INFO ext3 odoo.registry: module microsoft_outlook: creating or updating database tables
+2026-11-23 23:18:57,965 283402 INFO ext3 odoo.modules.loading: loading microsoft_outlook/views/fetchmail_server_views.xml
+2026-11-23 23:18:58,104 283402 INFO ext3 odoo.modules.loading: loading microsoft_outlook/views/ir_mail_server_views.xml
+2026-11-23 23:18:58,180 283402 INFO ext3 odoo.modules.loading: loading microsoft_outlook/views/res_config_settings_views.xml
+2026-11-23 23:18:58,316 283402 INFO ext3 odoo.modules.loading: loading microsoft_outlook/views/templates.xml
+2026-11-23 23:18:58,388 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:18:58,397 283402 INFO ext3 odoo.modules.loading: Module microsoft_outlook loaded in 0.84s, 151 queries (+151 other)
+2026-11-23 23:18:58,398 283402 INFO ext3 odoo.modules.loading: Loading module phone_validation (34/39)
+2026-11-23 23:18:58,686 283402 INFO ext3 odoo.registry: module phone_validation: creating or updating database tables
+2026-11-23 23:18:58,718 283402 INFO ext3 odoo.fields: Prepare computation of res.partner.phone_sanitized in 5 records
+2026-11-23 23:19:01,960 283402 INFO ext3 odoo.modules.loading: loading phone_validation/views/phone_blacklist_views.xml
+2026-11-23 23:19:02,190 283402 INFO ext3 odoo.modules.loading: loading phone_validation/views/res_partner_views.xml
+2026-11-23 23:19:02,442 283402 INFO ext3 odoo.modules.loading: loading phone_validation/wizard/mail_activity_schedule_views.xml
+2026-11-23 23:19:02,481 283402 INFO ext3 odoo.modules.loading: loading phone_validation/wizard/phone_blacklist_remove_view.xml
+2026-11-23 23:19:02,503 283402 INFO ext3 odoo.modules.loading: loading phone_validation/security/ir.access.csv
+2026-11-23 23:19:03,333 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:19:03,350 283402 INFO ext3 odoo.modules.loading: Module phone_validation loaded in 4.95s, 2083 queries (+2083 other)
+2026-11-23 23:19:03,350 283402 INFO ext3 odoo.modules.loading: Loading module privacy_lookup (35/39)
+2026-11-23 23:19:03,443 283402 INFO ext3 odoo.registry: module privacy_lookup: creating or updating database tables
+2026-11-23 23:19:04,022 283402 INFO ext3 odoo.modules.loading: loading privacy_lookup/wizard/privacy_lookup_wizard_views.xml
+2026-11-23 23:19:04,458 283402 INFO ext3 odoo.modules.loading: loading privacy_lookup/views/privacy_log_views.xml
+2026-11-23 23:19:04,567 283402 INFO ext3 odoo.modules.loading: loading privacy_lookup/data/ir_actions_server_data.xml
+2026-11-23 23:19:04,679 283402 INFO ext3 odoo.modules.loading: loading privacy_lookup/security/ir.access.csv
+2026-11-23 23:19:04,904 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:19:04,913 283402 INFO ext3 odoo.modules.loading: Module privacy_lookup loaded in 1.56s, 320 queries (+320 other)
+2026-11-23 23:19:04,914 283402 INFO ext3 odoo.modules.loading: Loading module iap_extract (36/39)
+2026-11-23 23:19:04,959 283402 INFO ext3 odoo.registry: module iap_extract: creating or updating database tables
+2026-11-23 23:19:05,175 283402 INFO ext3 odoo.modules.loading: loading iap_extract/data/config_parameter_endpoint.xml
+2026-11-23 23:19:05,185 283402 INFO ext3 odoo.modules.loading: loading iap_extract/data/iap_service_data.xml
+2026-11-23 23:19:05,195 283402 INFO ext3 odoo.modules.loading: loading iap_extract/data/mail_template_data.xml
+2026-11-23 23:19:05,228 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:19:05,235 283402 INFO ext3 odoo.modules.loading: Module iap_extract loaded in 0.32s, 63 queries (+63 other)
+2026-11-23 23:19:05,235 283402 INFO ext3 odoo.modules.loading: Loading module mail_mobile (37/39)
+2026-11-23 23:19:05,299 283402 INFO ext3 odoo.registry: module mail_mobile: creating or updating database tables
+2026-11-23 23:19:05,590 283402 INFO ext3 odoo.modules.loading: loading mail_mobile/data/mail_mobile_data.xml
+2026-11-23 23:19:05,607 283402 INFO ext3 odoo.modules.loading: loading mail_mobile/views/res_config_settings_views.xml
+2026-11-23 23:19:05,929 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:19:05,936 283402 INFO ext3 odoo.modules.loading: Module mail_mobile loaded in 0.70s, 266 queries (+266 other)
+2026-11-23 23:19:05,936 283402 INFO ext3 odoo.modules.loading: Loading module partner_autocomplete (38/39)
+2026-11-23 23:19:06,050 283402 INFO ext3 odoo.registry: module partner_autocomplete: creating or updating database tables
+2026-11-23 23:19:06,287 283402 INFO ext3 odoo.modules.loading: loading partner_autocomplete/views/res_company_views.xml
+2026-11-23 23:19:06,436 283402 INFO ext3 odoo.modules.loading: loading partner_autocomplete/views/res_config_settings_views.xml
+2026-11-23 23:19:06,526 283402 INFO ext3 odoo.modules.loading: loading partner_autocomplete/views/res_partner_views.xml
+2026-11-23 23:19:06,763 283402 INFO ext3 odoo.modules.loading: loading partner_autocomplete/data/iap_service_data.xml
+2026-11-23 23:19:06,816 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:19:06,826 283402 INFO ext3 odoo.modules.loading: Module partner_autocomplete loaded in 0.89s, 177 queries (+177 other)
+2026-11-23 23:19:06,826 283402 INFO ext3 odoo.modules.loading: Loading module sms (39/39)
+2026-11-23 23:19:07,041 283402 INFO ext3 odoo.registry: module sms: creating or updating database tables
+2026-11-23 23:19:07,057 283402 INFO ext3 odoo.fields: Prepare computation of ir.actions.server.sms_template_id in 28 records
+2026-11-23 23:19:08,890 283402 INFO ext3 odoo.modules.loading: loading sms/data/iap_service_data.xml
+2026-11-23 23:19:08,909 283402 INFO ext3 odoo.modules.loading: loading sms/data/ir_cron_data.xml
+2026-11-23 23:19:09,111 283402 INFO ext3 odoo.modules.loading: loading sms/wizard/sms_account_code_views.xml
+2026-11-23 23:19:09,221 283402 INFO ext3 odoo.modules.loading: loading sms/wizard/sms_account_phone_views.xml
+2026-11-23 23:19:09,251 283402 INFO ext3 odoo.modules.loading: loading sms/wizard/sms_account_sender_views.xml
+2026-11-23 23:19:09,271 283402 INFO ext3 odoo.modules.loading: loading sms/wizard/sms_composer_views.xml
+2026-11-23 23:19:09,354 283402 INFO ext3 odoo.modules.loading: loading sms/wizard/sms_template_preview_views.xml
+2026-11-23 23:19:09,389 283402 INFO ext3 odoo.modules.loading: loading sms/wizard/sms_template_reset_views.xml
+2026-11-23 23:19:09,446 283402 INFO ext3 odoo.modules.loading: loading sms/views/ir_actions_server_views.xml
+2026-11-23 23:19:09,530 283402 INFO ext3 odoo.modules.loading: loading sms/views/mail_notification_views.xml
+2026-11-23 23:19:09,617 283402 INFO ext3 odoo.modules.loading: loading sms/views/res_config_settings_views.xml
+2026-11-23 23:19:09,714 283402 INFO ext3 odoo.modules.loading: loading sms/views/res_partner_views.xml
+2026-11-23 23:19:09,816 283402 INFO ext3 odoo.modules.loading: loading sms/views/iap_account_views.xml
+2026-11-23 23:19:09,880 283402 INFO ext3 odoo.modules.loading: loading sms/views/sms_sms_views.xml
+2026-11-23 23:19:10,052 283402 INFO ext3 odoo.modules.loading: loading sms/views/sms_template_views.xml
+2026-11-23 23:19:10,171 283402 INFO ext3 odoo.modules.loading: loading sms/security/ir.access.csv
+2026-11-23 23:19:10,631 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:19:10,645 283402 INFO ext3 odoo.modules.loading: Module sms loaded in 3.82s, 851 queries (+851 other)
+2026-11-23 23:19:10,645 283402 INFO ext3 odoo.modules.loading: 39 modules loaded in 72.55s, 20700 queries (+20701 extra)
+2026-11-23 23:19:11,747 283402 INFO ext3 odoo.registry: Registry changed, signaling through the database
+2026-11-23 23:19:13,243 283402 INFO ext3 odoo.modules.loading: Modules loaded.
+2026-11-23 23:19:13,268 283402 INFO ext3 odoo.registry: Registry loaded in 119.838s
+2026-11-23 23:19:13,269 283402 INFO ext3 odoo.service.server: Starting post tests
+2026-11-23 23:19:13,344 283402 INFO ext3 odoo.registry: Reloading the model registry after database signaling.
+2026-11-23 23:19:13,384 283402 INFO ext3 odoo.modules.loading: loading 1 modules...
+2026-11-23 23:19:13,393 283402 INFO ext3 odoo.modules.loading: 1 modules loaded in 0.01s, 0 queries (+0 extra)
+2026-11-23 23:19:13,397 283402 INFO ext3 odoo.modules.loading: loading 39 modules...
+2026-11-23 23:19:13,461 283402 INFO ext3 odoo.modules.loading: 39 modules loaded in 0.06s, 0 queries (+0 extra)
+2026-11-23 23:19:13,598 283402 INFO ext3 odoo.modules.loading: Modules loaded.
+2026-11-23 23:19:13,608 283402 INFO ext3 odoo.registry: Registry loaded in 0.264s
+2026-11-23 23:19:13,608 283402 INFO ext3 odoo.addons.base.models.ir_qweb: Pregenerating assets bundles
+2026-11-23 23:19:14,675 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/b1e27ca/api_doc.assets.min.js (id:21)
+2026-11-23 23:19:14,699 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/03469d3/bus.websocket_worker_assets.min.js (id:22)
+2026-11-23 23:19:14,706 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/384f139/html_editor.assets_history_diff.min.js (id:23)
+2026-11-23 23:19:14,713 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/ab1d3f6/html_editor.assets_image_cropper.min.js (id:24)
+2026-11-23 23:19:14,761 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/1144572/mail.assets_discuss_public_test_tours.min.js (id:25)
+2026-11-23 23:19:14,770 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/dc373a2/mail.assets_lamejs.min.js (id:26)
+2026-11-23 23:19:14,980 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/d2479a6/mail.assets_odoo_sfu.min.js (id:27)
+2026-11-23 23:19:16,677 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/6f8f193/mail.assets_public.min.js (id:28)
+2026-11-23 23:19:16,832 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/a9bfa6c/web.__assets_tests_call__.min.js (id:29)
+2026-11-23 23:19:16,849 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/5479ff7/web.ace_lib.min.js (id:30)
+2026-11-23 23:19:16,870 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/89b159f/web.assets_clickbot.min.js (id:31)
+2026-11-23 23:19:17,115 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/31a9181/web.assets_emoji.min.js (id:32)
+2026-11-23 23:19:17,272 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/aac4432/web.assets_frontend_lazy.min.js (id:33)
+2026-11-23 23:19:17,285 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/bf69fe1/web.assets_frontend_minimal.min.js (id:34)
+2026-11-23 23:19:17,296 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/c4b7890/web.assets_tests.min.js (id:35)
+2026-11-23 23:19:22,986 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/9596f9a/web.assets_unit_tests.min.js (id:36)
+2026-11-23 23:19:25,205 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/b080fb2/web.assets_unit_tests_setup.min.js (id:37)
+2026-11-23 23:19:25,718 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/07c7f65/web.assets_web.min.js (id:38)
+2026-11-23 23:19:25,735 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/1edd0c7/web.chartjs_lib.min.js (id:39)
+2026-11-23 23:19:25,751 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/bcd96e0/web.fullcalendar_lib.min.js (id:40)
+2026-11-23 23:19:25,756 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.material_symbols_outlined.min.js (id:41)
+2026-11-23 23:19:25,760 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.odoo_ui_icons.min.js (id:42)
+2026-11-23 23:19:25,831 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/f3d3160/web.report_assets_common.min.js (id:43)
+2026-11-23 23:19:25,835 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.report_assets_pdf.min.js (id:44)
+2026-11-23 23:19:25,843 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/2f65b4f/web_tour.interactive.min.js (id:45)
+2026-11-23 23:19:25,852 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/fdb1506/web_tour.recorder.min.js (id:46)
+2026-11-23 23:19:25,853 283402 INFO ext3 odoo.addons.base.models.ir_qweb: JS Assets bundles generated in 11.871304035186768 seconds
+2026-11-23 23:19:25,856 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/d7dd8ce/web.material_symbols_outlined.min.woff2 (id:47)
+2026-11-23 23:19:25,860 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/a42e933/web.odoo_ui_icons.min.woff2 (id:48)
+2026-11-23 23:19:25,861 283402 INFO ext3 odoo.addons.base.models.ir_qweb: Binary Assets bundles generated in 0.0076563358306884766 seconds
+2026-11-23 23:19:26,958 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/88e8a72/api_doc.assets.min.css (id:49)
+2026-11-23 23:19:26,962 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/bus.websocket_worker_assets.min.css (id:50)
+2026-11-23 23:19:26,968 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/b1e0ad6/html_editor.assets_history_diff.min.css (id:51)
+2026-11-23 23:19:26,974 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/f378006/html_editor.assets_image_cropper.min.css (id:52)
+2026-11-23 23:19:26,977 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/mail.assets_discuss_public_test_tours.min.css (id:53)
+2026-11-23 23:19:26,981 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/mail.assets_lamejs.min.css (id:54)
+2026-11-23 23:19:26,988 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/4a49b8b/mail.assets_markdown.min.css (id:55)
+2026-11-23 23:19:26,995 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/mail.assets_odoo_sfu.min.css (id:56)
+2026-11-23 23:19:28,819 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/bbfd610/mail.assets_public.min.css (id:57)
+2026-11-23 23:19:28,825 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.__assets_tests_call__.min.css (id:58)
+2026-11-23 23:19:28,829 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.ace_lib.min.css (id:59)
+2026-11-23 23:19:28,832 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.assets_clickbot.min.css (id:60)
+2026-11-23 23:19:28,835 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.assets_emoji.min.css (id:61)
+2026-11-23 23:19:30,536 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/68c9c86/web.assets_frontend.min.css (id:62)
+2026-11-23 23:19:32,174 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/68c9c86/web.assets_frontend_lazy.min.css (id:63)
+2026-11-23 23:19:32,177 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.assets_frontend_minimal.min.css (id:64)
+2026-11-23 23:19:32,180 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.assets_tests.min.css (id:65)
+2026-11-23 23:19:32,193 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/3dc2549/web.assets_unit_tests.min.css (id:66)
+2026-11-23 23:19:35,551 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/77e46a1/web.assets_unit_tests_setup.min.css (id:67)
+2026-11-23 23:19:38,363 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/4d5db0e/web.assets_web.min.css (id:68)
+2026-11-23 23:19:41,414 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/61ae6ab/web.assets_web_dark.min.css (id:69)
+2026-11-23 23:19:44,514 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/ad7a8cc/web.assets_web_print.min.css (id:70)
+2026-11-23 23:19:44,517 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.chartjs_lib.min.css (id:71)
+2026-11-23 23:19:44,520 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web.fullcalendar_lib.min.css (id:72)
+2026-11-23 23:19:44,524 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/04d25d7/web.material_symbols_outlined.min.css (id:73)
+2026-11-23 23:19:44,529 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/935ab42/web.odoo_ui_icons.min.css (id:74)
+2026-11-23 23:19:45,869 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/e1fa80a/web.report_assets_common.min.css (id:75)
+2026-11-23 23:19:45,878 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/9465f12/web.report_assets_pdf.min.css (id:76)
+2026-11-23 23:19:45,883 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web_tour.interactive.min.css (id:77)
+2026-11-23 23:19:45,887 283402 INFO ext3 odoo.addons.base.models.assetsbundle: Generating a new asset bundle attachment /web/assets/cf83e13/web_tour.recorder.min.css (id:78)
+2026-11-23 23:19:45,888 283402 INFO ext3 odoo.addons.base.models.ir_qweb: CSS Assets bundles generated in 20.026965618133545 seconds
+2026-11-23 23:19:45,926 283402 INFO ext3 odoo.addons.isky_extracting_solution.tests.test_extract_arithmetic: Starting TestExtractArithmetic.test_over_recovering_the_advance_warns ...
+2026-11-23 23:19:46,037 283402 INFO ext3 odoo.addons.isky_extracting_solution.tests.test_extract_arithmetic: Starting TestExtractArithmetic.test_previously_paid_defaults_from_earlier_extracts_and_stays_editable ...
+2026-11-23 23:19:46,144 283402 INFO ext3 odoo.addons.isky_extracting_solution.tests.test_extract_arithmetic: Starting TestExtractArithmetic.test_raw_materials_carry_no_tax_and_no_deductions ...
+2026-11-23 23:19:46,248 283402 INFO ext3 odoo.addons.isky_extracting_solution.tests.test_extract_arithmetic: Starting TestExtractArithmetic.test_the_net_cumulative_comes_off_the_inclusive_total ...
+2026-11-23 23:19:46,321 283402 INFO ext3 odoo.addons.isky_extracting_solution.tests.test_extract_arithmetic: Starting TestExtractArithmetic.test_the_signed_document_reproduces ...
+2026-11-23 23:19:46,436 283402 INFO ext3 odoo.addons.base.models.ir_attachment: filestore gc 53 checked, 0 removed
+2026-11-23 23:19:46,468 283402 INFO ext3 odoo.tests.suite: Auto retry disabled for test_unit_desktop (odoo.addons.web.tests.test_js.WebSuite.test_unit_desktop)
+2026-11-23 23:19:46,469 283402 INFO ext3 odoo.addons.web.tests.test_js: Starting WebSuite.test_unit_desktop ...
+2026-11-23 23:19:46,482 283402 INFO ext3 odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed
+2026-11-23 23:19:46,522 283402 INFO ext3 odoo.tests.suite: Auto retry disabled for test_unit_mobile (odoo.addons.web.tests.test_js.MobileWebSuite.test_unit_mobile)
+2026-11-23 23:19:46,523 283402 INFO ext3 odoo.addons.web.tests.test_js: Starting MobileWebSuite.test_unit_mobile ...
+2026-11-23 23:19:46,539 283402 INFO ext3 odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed
+2026-11-23 23:19:46,569 283402 INFO ext3 odoo.service.server: 7 post-tests in 33.30s, 771 queries
+2026-11-23 23:19:46,569 283402 INFO ext3 odoo.tests.stats: isky_extracting_solution: 7 tests 0.53s 291 queries
+2026-11-23 23:19:46,569 283402 INFO ext3 odoo.tests.stats: web: 6 tests 0.11s 14 queries
+2026-11-23 23:19:46,569 283402 INFO ext3 odoo.tests.result: 0 failed, 0 error(s) of 7 tests when loading database 'ext3'
+2026-11-23 23:19:46,569 283402 INFO ext3 odoo.service.server.ThreadedServer: Initiating shutdown
+2026-11-23 23:19:46,569 283402 INFO ext3 odoo.service.server.ThreadedServer: Hit CTRL-C again or send a second signal to force the shutdown.
+2026-11-23 23:19:46,570 283402 INFO ext3 odoo.addons.bus.websocket: Disconnecting 0 websockets
+2026-11-23 23:19:46,731 283402 INFO ext3 odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 2 connections 
+### END=2026-11-24 01:19:47 EET
+### EXIT=0
+### RUN_ID=20261124-011711-283393 (end)

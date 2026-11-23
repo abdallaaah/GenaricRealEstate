@@ -2727,3 +2727,90 @@ moved; worth remembering that they are sharp but brittle.
 
 **#80 and #81 are both closed.** With #44 and #52 closed earlier today, nothing on the
 release-blocker or release-relevant list remains open.
+
+## 2026-11-19 — new module: isky_extracting_solution (contractor progress payments / المستخلصات)
+
+New work, not part of the v20 migration. The developer pays its contractor through **مستخلصات**:
+one agreed contract value drawn down by progress payments, an advance payment recovered
+gradually, and statutory deductions off each one. The owner scaffolded the module and supplied a
+real signed مستخلص (Arabella / Rafts of Ark, رقم 1, contract EGP 311,250,000) as the reference.
+
+### The two things the paper form gets wrong, and why they matter
+
+Decoded by arithmetic against the document, not by reading its labels - because **two labels are
+misleading**:
+
+| | The form says | What it actually computes |
+|---|---|---|
+| (15) advance recovery 15% | sits among the deductions, after (13) | computed on the **VAT-INCLUSIVE** total (8) |
+| (20) صافي القيمة التراكمية | labelled **"(13+19)"** | subtracts deductions from the **VAT-INCLUSIVE** (8) |
+
+Proof: 15% of (13) is 15,898,454.10, but the form shows 18,124,237.67, which is exactly 15% of
+(8). And (13) − deductions is 83,203,186.16, while the form shows 98,041,743.32, which is exactly
+(8) − deductions. Coding (20) from its own label would understate it by the entire VAT - **14.8
+million on this single extract**.
+
+Everything is **cumulative-to-date**, and the extract closes by subtracting (21) ما سبق صرفه.
+
+### Owner's answers that fixed the rest
+
+- The typed works figure is **VAT-inclusive**; the rate comes from `construction_work_tax`.
+- **Raw materials**: cumulative, **no VAT, no deductions** - a plain amount due, added after the
+  deduction machinery.
+- **(21)** is computed from prior extracts and **editable**, because an extract #1 can already
+  carry a balance from a system that came before (the sample shows 40,310,751 on the first one).
+- **Advance recovery**: rate from `recovery_of_advance_payment`; exceeding the advance raises a
+  **warning**, it is not silently capped.
+- **No accounting in this phase.**
+
+### The 3 EGP that will not reconcile, and why the code must not chase it
+
+The model reproduces the document to the pound except for a **3.00 EGP** total gap. Three
+percentage lines on the form - 3.60%, 0.45% and 0.15% - are each rounded up by exactly 1.00 by
+hand. They are not a different base: solving each backwards gives three *different* implied bases
+(105,989,721 / 105,989,915 / 105,989,693), so it is a person rounding, not a rule.
+
+**The tests assert the computed figures and carry that explanation**, rather than bending the code
+to reproduce someone's pen. Writing it down because the next person to compare the screen against
+this piece of paper will otherwise go looking for a bug that is not there.
+
+### Shape
+
+`extract.extract` (contract header) → `extract.line` (one مستخلص) → `extract.line.info` (its
+deduction rows), plus a new `extract.deduction.type` holding the reusable statutory definitions,
+and a wizard on the header that creates the مستخلص from three typed values and a ticked list of
+deductions. The `base` selector on a deduction row (`incl` / `excl` / `fixed`) is what encodes the
+finding above - the advance recovery is the single row with `base = incl`.
+
+The module is built to the v20 rules this migration learned the hard way: `ir.access.csv` with
+grouped rows (a groupless row grants nothing), its own two-layer User/Manager groups that
+something actually implies, `@api.model_create_multi`, `models.Constraint`, `<list>`, and no
+`attrs=`/`states=`.
+
+### 2026-11-24 — built and verified against the signed document
+
+| Gate | Log | Exit | Result |
+|---|---|---|---|
+| Module alone, fresh v20 database | `claude/logs/ext3.log` | **0** | **0 failed, 0 error(s) of 7** |
+| Mode A + cheque + extracts | `claude/logs/ext_reg.log` | **0** | **0 failed, 0 error(s) of 191** |
+| Lints ×5 | — | **0** | all pass |
+
+The acceptance test rebuilds the Arabella مستخلص رقم 1 and asserts every line of it. It pins the
+two misleading labels directly: a separate test asserts that the net cumulative comes off the
+tax-INCLUSIVE total and **not** the exclusive one, so reading the label later cannot quietly
+reintroduce the 14.8M error.
+
+Two things the run caught that reading would not have:
+
+1. **The wizard froze every percentage deduction at zero.** It passed `amount` into the created
+   `extract.line.info`, and that field is a stored compute with `readonly=False` - writing a
+   value at create time overrides the compute permanently, so the wizard's 0.0 stuck. `amount`
+   is now passed only for a `fixed` row. The acceptance test caught it on the advance-recovery
+   figure, which is exactly the number it exists to protect.
+2. **A one-cent gap** between the total and the sum of the printed rows. Each deduction is stored
+   as a Monetary and rounded to the currency before being summed. That is ordinary currency
+   rounding, so the three cumulative assertions allow a 0.02 delta and say why - the code was not
+   adjusted to produce a rounder number.
+
+So the total gap against the paper is 3.01 EGP: 3.00 from the form's hand-rounding, 0.01 from
+per-row currency rounding. Both are written down in the test file.
