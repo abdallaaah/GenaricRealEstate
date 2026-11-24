@@ -2853,3 +2853,45 @@ checked without a database was: every XML parses, every Python file parses, and 
 confirms the template references **no** field that its models do not declare. That is weaker
 than running it, and the report's three tests - that it renders at all, that it states each
 deduction's base, and that the payable is written out - are **written but unrun**.
+
+### 2026-11-24 — the deduction grid now follows the toggle, and the report is finally verified
+
+Owner spotted it from the screen: every row in the wizard's deduction grid showed `0.00` in the
+Amount column, however the rates and toggles were set. Real defect - `amount` on the wizard line
+was a plain field, and the arithmetic lived only in `_preview_amount`, which fed the footer
+totals. The grid was showing rates beside amounts nobody was taking.
+
+`amount` is now computed from `selected`, `base`, `rate` and the wizard's works figures, so it
+moves as the toggle is flipped, the rate edited, the base switched or the works figure typed.
+**Zero while a row is switched off**, which is the owner's ask read literally: the column shows
+what the extract would actually deduct.
+
+That forced one structural change. A computed Amount has to go to zero when a row is switched
+off, which would erase a typed site-cleaning figure - so the typed value moved to its own
+`fixed_amount` field, and a test pins that toggling a fixed row off and on again restores it.
+All three consumers - the row's Amount, the footer total and the advance cap check - still go
+through the single `_preview_amount`, so they cannot drift.
+
+**The report is now verified.** Two environmental blockages had to clear first:
+
+1. PostgreSQL was out of connection slots (two live Odoo servers hold pools; not mine to stop).
+   The test config now caps its own footprint at `db_maxconn = 8`, which a throwaway database
+   should always have had.
+2. **The disk was 100% full - 2.8 MB free**, which is what actually broke the run
+   (`OSError: [Errno 28]` writing the filestore). Mostly not mine: `/opt/odoo` 42 GB,
+   `~/amr` 22.6 GB, `~/Downloads` 18.4 GB, `~/hassan` 14.5 GB. But **71 throwaway gate
+   databases from this and earlier Claude sessions** were 3.5 GB of filestore plus their
+   PostgreSQL storage, and that was mine to clear. Dropped with the owner's approval; 9.2 GB
+   free afterwards. The evidence those runs produced lives in `claude/logs/`, not in the
+   databases, so nothing was lost. Five could not be dropped - open connections - and were left
+   alone rather than forced.
+
+| Gate | Log | Exit | Result |
+|---|---|---|---|
+| Module alone | `claude/logs/ext7.log` | **0** | **0 failed, 0 error(s) of 15** |
+| Mode A + cheque + extracts | `claude/logs/ext_reg2.log` | **0** | **0 failed, 0 error(s) of 199** |
+| Lints ×5 | — | **0** | all pass |
+
+One more of my own mistakes, caught by the run: the acceptance test still wrote the old `amount`
+field for the site-cleaning row, so after the rename it was writing to a computed column and the
+total came out exactly 210,700.01 short - the cleaning charge itself. Fixed in the test.
