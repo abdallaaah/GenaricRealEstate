@@ -11,3 +11,4 @@ from . import test_phase8_broker
 from . import test_sign_client_gate
 from . import test_acl_v20_two_layer
 from . import test_86_cross_domain_access
+from . import test_group_privileges

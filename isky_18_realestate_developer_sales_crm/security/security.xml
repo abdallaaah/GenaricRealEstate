@@ -2,6 +2,15 @@
 <odoo>
     <data>
         <!-- Odoo 20: groups attach to res.groups.privilege (category_id moved there). -->
+        <!-- A privilege renders as ONE single-select dropdown (res.groups.privilege carries
+             the "No" placeholder), so the groups inside it are mutually exclusive and only make
+             sense as a LADDER of ranks. privilege_sales holds the four-rung sales chain and
+             nothing else; see the decisions log, 2026-11-24. -->
+        <record id="privilege_approvals" model="res.groups.privilege">
+            <field name="name">Real Estate Approvals</field>
+            <field name="category_id" ref="base.module_category_sales_sales"/>
+        </record>
+
         <record id="privilege_sales" model="res.groups.privilege">
             <field name="name">Real Estate Sales</field>
             <field name="category_id" ref="base.module_category_sales_sales"/>
@@ -28,9 +37,9 @@
              monolith, sales_crm did not depend on that module, so has_group() silently
              returned False for every user and the Paid button was dead - which is exactly
              the manual tracking S2 Mode B relies on. -->
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_manual_paid_installment" model="res.groups">
             <field name="name">Can Tick Installments as Paid</field>
-            <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
         </record>
         <function model="res.users" name="write">
             <value model="res.users" eval="[ref('base.user_admin')]"/>
@@ -51,25 +60,25 @@
             <field name="name">Edit Discount Percentage</field>
             <field name="implied_ids" eval="[(4, ref('group_show_discount_percentage'))]"/>
         </record>
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_exception_reservation" model="res.groups">
             <field name="name">Exception Reservation</field>
-            <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
         </record>
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_confirm_reservation" model="res.groups">
             <field name="name">Reservation: Confirm Reservation</field>
-            <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
         </record>
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_finance_approval" model="res.groups">
             <field name="name">Finance Approval</field>
-            <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
         </record>
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_finance_two_approval" model="res.groups">
             <field name="name">Second Finance Approval</field>
-            <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
         </record>
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_manager_approval" model="res.groups">
             <field name="name">Manager Approval</field>
-            <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
         </record>
 
         <!-- ============================================================================
@@ -133,26 +142,25 @@
             <field name="privilege_id" ref="privilege_sales"/>
             <field name="implied_ids" eval="[(4, ref('sales_manager_group'))]"/>
         </record>
-        <record id="director_manager_group" model="res.groups">
-            <field name="name">Director</field>
-            <field name="privilege_id" ref="privilege_sales"/>
-            <field name="implied_ids" eval="[(4, ref('operation_manager_group'))]"/>
-        </record>
+        <!-- A capability, not a rank: it is OR-ed with other checks (broker_unit.py:519, crm_lead.py:1979), which only works if someone holds it alongside their rank.
+             No privilege, so it renders as its own checkbox instead of competing with the
+             rank ladder for the same dropdown slot. -->
         <record id="lead_admin_group" model="res.groups">
             <field name="name">Lead Admin</field>
-            <field name="privilege_id" ref="privilege_sales"/>
         </record>
+        <!-- A capability, not a rank: it gates moving a lead into particular stages (crm_lead.py:706).
+             No privilege, so it renders as its own checkbox instead of competing with the
+             rank ladder for the same dropdown slot. -->
         <record id="finance_group" model="res.groups">
             <field name="name">Finance</field>
-            <field name="privilege_id" ref="privilege_sales"/>
         </record>
         <record id="approval_manager_group" model="res.groups">
             <field name="name">Approval Manager</field>
-            <field name="privilege_id" ref="privilege_sales"/>
+            <field name="privilege_id" ref="privilege_approvals"/>
         </record>
         <record id="financial_manager_group" model="res.groups">
             <field name="name">Financial Manager</field>
-            <field name="privilege_id" ref="privilege_sales"/>
+            <field name="privilege_id" ref="privilege_approvals"/>
         </record>
 
         <!-- operation_executive_group was COMMENTED OUT in the legacy groups.xml, so it has
@@ -163,7 +171,24 @@
              real data needs functional-team confirmation first. -->
         <record id="operation_executive_group" model="res.groups">
             <field name="name">Operation Executive</field>
+            <field name="privilege_id" ref="privilege_approvals"/>
+        </record>
+
+        <!-- Declared AFTER the three approver groups on purpose: its implied_ids
+             reference them, and Odoo resolves ref() at parse time, so a forward
+             reference fails the install. -->
+        <record id="director_manager_group" model="res.groups">
+            <field name="name">Director</field>
             <field name="privilege_id" ref="privilege_sales"/>
+            <!-- Owner, 2026-11-24: the Director approves automatically. The three approver
+                 groups stay mutually exclusive for everyone else - separation of duties is
+                 deliberate - but the Director sits above it and satisfies all three gates.
+                 NOTE this is an escalation: every existing Director gains all three on
+                 upgrade. -->
+            <field name="implied_ids" eval="[(4, ref('operation_manager_group')),
+                                            (4, ref('approval_manager_group')),
+                                            (4, ref('financial_manager_group')),
+                                            (4, ref('operation_executive_group'))]"/>
         </record>
 
         <!-- S7 sweep (2026-11-06): the last legacy group reference from this module.
@@ -173,9 +198,9 @@
              match the has_group() CALL rather than guess from the xmlid's name - this one ends
              in neither `_group` nor starts with `group_`. The legacy module keeps its own copy
              for its own view. -->
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="stop_checking_reservation_expiration" model="res.groups">
             <field name="name">Reservation Expiration Manager</field>
-            <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
         </record>
 
         <!-- S7: seed the approver-group settings on companies that already exist. A Many2many

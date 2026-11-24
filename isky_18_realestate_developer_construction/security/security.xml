@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="group_vendor_commitment_user" model="res.groups">
+    <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
+        <record id="group_vendor_commitment_user" model="res.groups">
         <field name="name">Vendor Commitment User</field>
-        <field name="privilege_id" ref="isky_18_realestate_developer_unit_inventory.privilege_real_state_project_assigned"/>
     </record>
 
     <record id="module_category_construction_progress" model="ir.module.category">

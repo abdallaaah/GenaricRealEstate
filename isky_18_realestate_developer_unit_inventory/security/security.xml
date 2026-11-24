@@ -20,18 +20,18 @@
              not resolve is a hard ParseError, so the group has to resolve from L0. The monolith
              keeps its own copy, still used by its sale_proposal view, until step 2 moves that; in
              a database with both installed, members must be re-assigned (backlog #72). -->
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_restrict_net_area_visibility" model="res.groups">
             <field name="name">Restrict Net Area Visibility</field>
-            <field name="privilege_id" ref="privilege_real_state_project_assigned"/>
         </record>
         <!-- Phase 3 step 2a: moved here from arkzayed_18_realestate_development. It gates
              blocking a UNIT, so it belongs in L0. Both L0 (real_estate_unit.py) and L2
              (sale_request.py) call has_group() on it, and neither depends on the monolith, so
              it returned False for every user and unit blocking was silently permitted to
              nobody. L2 reaches it here because sales_crm depends on L0. -->
+        <!-- A capability flag, not a rank. A privilege renders as ONE single-select dropdown, so leaving it here made it mutually exclusive with Admin/User and with every other flag - an Admin could not also hold it. See the decisions log, 2026-11-24. -->
         <record id="group_block_unit" model="res.groups">
             <field name="name">Block Unit</field>
-            <field name="privilege_id" ref="privilege_real_state_project_assigned"/>
         </record>
 
         <record id="real_state_project_user_group" model="res.groups">
