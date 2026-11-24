@@ -78,7 +78,7 @@ class ExtractLineCreateWizard(models.TransientModel):
                 'deduction_type_id': dtype.id,
                 'base': dtype.base,
                 'rate': dtype.rate,
-                'amount': dtype.amount,
+                'fixed_amount': dtype.amount,
                 'selected': False,
                 'sequence': index,
             }))
@@ -147,7 +147,7 @@ class ExtractLineCreateWizard(models.TransientModel):
             'sequence': wizard_line.sequence,
         }
         if wizard_line.base == 'fixed':
-            vals['amount'] = wizard_line.amount
+            vals['amount'] = wizard_line.fixed_amount
         return vals
 
     def _check_advance_cap(self, selected):
@@ -194,14 +194,37 @@ class ExtractLineCreateWizardDeduction(models.TransientModel):
     base = fields.Selection(DEDUCTION_BASES, required=True, default='excl')
     rate = fields.Float(string='Rate (%)', digits=(16, 4))
     currency_id = fields.Many2one(related='wizard_id.currency_id')
-    amount = fields.Monetary(currency_field='currency_id')
+
+    fixed_amount = fields.Monetary(
+        string='Fixed Amount', currency_field='currency_id',
+        help="Used only when the base is a fixed amount - a site-cleaning charge, say. Kept "
+             "separate from the computed Amount so toggling a row off does not erase what was "
+             "typed here.")
+    amount = fields.Monetary(
+        string='Amount', currency_field='currency_id',
+        compute='_compute_amount', readonly=True,
+        help="What this row actually deducts. Zero while the row is not applied, so the "
+             "column always shows what the extract would really take.")
+
+    @api.depends('selected', 'base', 'rate', 'fixed_amount',
+                 'wizard_id.works_amount_incl', 'wizard_id.works_amount_excl')
+    def _compute_amount(self):
+        for rec in self:
+            if not rec.selected:
+                # The column follows the toggle, so the figures on screen are the figures that
+                # will be deducted - rather than a rate sitting next to an amount nobody takes.
+                rec.amount = 0.0
+            else:
+                rec.amount = rec._preview_amount(
+                    rec.wizard_id.works_amount_incl, rec.wizard_id.works_amount_excl)
 
     def _preview_amount(self, works_incl, works_excl):
-        """What this row would deduct. Mirrors extract.line.info._compute_amount so the
-        wizard's preview and the created extract cannot drift apart."""
+        """What this row would deduct if applied. One place, used by the row's own Amount, by
+        the wizard's footer totals and by the advance cap check, so none of the three can drift
+        from the others."""
         self.ensure_one()
         if self.base == 'incl':
             return works_incl * (self.rate or 0.0) / 100.0
         if self.base == 'excl':
             return works_excl * (self.rate or 0.0) / 100.0
-        return self.amount or 0.0
+        return self.fixed_amount or 0.0

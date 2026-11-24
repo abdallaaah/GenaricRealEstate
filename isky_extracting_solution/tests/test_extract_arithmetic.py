@@ -69,7 +69,9 @@ class TestExtractArithmetic(TransactionCase):
             row.write({'selected': True, 'rate': rate})
         cleaning = wizard.deduction_ids.filtered(
             lambda d: d.deduction_type_id == self.env.ref('%s.deduction_site_cleaning' % M))
-        cleaning.write({'selected': True, 'amount': SITE_CLEANING})
+        # fixed_amount, not amount: the wizard's `amount` became a computed column so it could
+        # follow the toggle, and the typed figure for a fixed row lives in `fixed_amount`.
+        cleaning.write({'selected': True, 'fixed_amount': SITE_CLEANING})
         return wizard
 
     def test_the_signed_document_reproduces(self):
@@ -207,3 +209,91 @@ class TestExtractReport(TransactionCase):
     def test_the_payable_is_written_out(self):
         self.assertTrue(self.line.amount_in_words,
                         "the signed form carries the amount in words; so must the print")
+
+
+@tagged('post_install', '-at_install')
+class TestWizardDeductionAmounts(TransactionCase):
+    """The Amount column on the wizard must follow the toggle and the rate.
+
+    It used to sit at 0.00 on every row: `amount` was a plain field, and the arithmetic lived
+    only in the footer totals, so the grid showed rates next to amounts nobody was taking.
+    """
+
+    def setUp(self):
+        super().setUp()
+        partner = self.env['res.partner'].create({'name': 'Rafts of Ark'})
+        self.agreement = self.env['extract.extract'].create({
+            'name': 'Arabella - Excavation',
+            'partner_id': partner.id,
+            'contracted_total_amount': CONTRACT_VALUE,
+            'advanced_payment': ADVANCE,
+            'construction_work_tax': 14.0,
+            'recovery_of_advance_payment': 15.0,
+        })
+        self.wizard = self.env['extract.line.create.wizard'].with_context(
+            default_extract_id=self.agreement.id,
+        ).create({
+            'extract_id': self.agreement.id,
+            'date': fields.Date.today(),
+            'works_amount_incl': WORKS_INCL,
+        })
+
+    def _row(self, xmlid=None, advance=False):
+        if advance:
+            return self.wizard.deduction_ids.filtered('is_advance_recovery')
+        dtype = self.env.ref('%s.%s' % (M, xmlid))
+        return self.wizard.deduction_ids.filtered(
+            lambda d, t=dtype: d.deduction_type_id == t)
+
+    def test_the_amount_follows_the_toggle(self):
+        row = self._row(advance=True)
+        row.selected = False
+        self.assertAlmostEqual(row.amount, 0.0, places=2,
+                               msg="an unapplied row must show nothing, not a phantom figure")
+        row.selected = True
+        self.assertAlmostEqual(row.amount, DOC_ADVANCE_RECOVERY, places=2,
+                               msg="applying the row must fill its amount in")
+
+    def test_the_amount_follows_the_rate_and_the_base(self):
+        row = self._row('deduction_social_insurance')
+        row.selected = True
+        self.assertAlmostEqual(row.amount, DOC_WORKS_EXCL * 0.036, places=2)
+        row.rate = 7.20
+        self.assertAlmostEqual(row.amount, DOC_WORKS_EXCL * 0.072, places=2,
+                               msg="doubling the rate must double the amount")
+        row.base = 'incl'
+        self.assertAlmostEqual(row.amount, WORKS_INCL * 0.072, places=2,
+                               msg="switching the base must switch which total it is taken of")
+
+    def test_the_amount_follows_the_works_figure(self):
+        row = self._row(advance=True)
+        row.selected = True
+        self.wizard.works_amount_incl = WORKS_INCL / 2.0
+        self.assertAlmostEqual(row.amount, DOC_ADVANCE_RECOVERY / 2.0, places=2,
+                               msg="the grid must track the works figure as it is typed")
+
+    def test_toggling_a_fixed_row_does_not_erase_what_was_typed(self):
+        """Why `fixed_amount` is a separate field: the computed Amount goes to zero when a row
+        is switched off, and the typed figure has to survive that."""
+        row = self._row('deduction_site_cleaning')
+        row.write({'selected': True, 'fixed_amount': SITE_CLEANING})
+        self.assertAlmostEqual(row.amount, SITE_CLEANING, places=2)
+
+        row.selected = False
+        self.assertAlmostEqual(row.amount, 0.0, places=2)
+        self.assertAlmostEqual(row.fixed_amount, SITE_CLEANING, places=2,
+                               msg="the typed figure must survive the toggle")
+
+        row.selected = True
+        self.assertAlmostEqual(row.amount, SITE_CLEANING, places=2,
+                               msg="switching it back on must restore the amount")
+
+    def test_the_grid_and_the_footer_agree(self):
+        """One source of truth: the row's Amount, the footer total and the advance cap all go
+        through _preview_amount, so they cannot drift."""
+        for advance in (True, False):
+            self._row(advance=True).selected = True
+        self._row('deduction_social_insurance').selected = True
+        self.assertAlmostEqual(
+            self.wizard.total_deduction,
+            sum(self.wizard.deduction_ids.mapped('amount')), places=2)

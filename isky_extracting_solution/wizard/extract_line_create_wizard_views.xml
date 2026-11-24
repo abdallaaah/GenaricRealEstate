@@ -24,8 +24,10 @@
                             <field name="selected" widget="boolean_toggle"/>
                             <field name="name"/>
                             <field name="base"/>
-                            <field name="rate"/>
-                            <field name="amount" readonly="base != 'fixed'"/>
+                            <field name="rate" readonly="base == 'fixed'"/>
+                            <field name="fixed_amount" readonly="base != 'fixed'"
+                                   optional="show"/>
+                            <field name="amount"/>
                             <field name="is_advance_recovery" optional="hide"/>
                             <field name="currency_id" column_invisible="1"/>
                         </list>
