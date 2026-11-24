@@ -2895,3 +2895,98 @@ through the single `_preview_amount`, so they cannot drift.
 One more of my own mistakes, caught by the run: the acceptance test still wrote the old `amount`
 field for the site-cleaning row, so after the rename it was writing to a computed column and the
 total came out exactly 210,700.01 short - the cleaning charge itself. Fixed in the test.
+
+## 2026-11-24 — the group privileges were a single dropdown doing three different jobs
+
+Owner noticed from the Settings screen that the composition looked wrong. It was, in two places,
+and for the same reason.
+
+**The mechanism.** In v20, groups sharing a `privilege_id` render as **one single-select
+dropdown** - `res.groups.privilege.placeholder` defaults to `"No"`, which is the first row in
+that screenshot. So same-privilege groups are **mutually exclusive**, and they are only
+meaningful as a **ladder** where each rung implies the one below.
+
+### What was wrong
+
+**`privilege_sales` held 9 groups, of which only 4 are a ladder.**
+Sales Team Lead → Sales Manager → Sales Sector Manager → Director is a real chain. The other
+five - Approval Manager, Financial Manager, Operation Executive, Finance, Lead Admin - imply
+nothing. They are hats, not ranks, and sharing the dropdown with the ladder meant:
+
+- a **Financial Manager could not also be a Sales Manager or Director**, and choosing it stripped
+  the whole ladder - and with it `commission_admin_group`, which Sales Manager implies;
+- a **Director held no approval rights at all**, despite sitting at the top.
+
+The three approval gates on `crm.lead` (`crm_lead.py:1791-1821`) check
+`approval_manager_group` / `financial_manager_group` / `operation_executive_group`
+independently, so this was live, not theoretical.
+
+**`privilege_real_state_project_assigned` held 12 groups from three modules, of which one pair
+is a ladder.** Admin → User is real; Block Unit, Restrict Net Area Visibility, Confirm
+Reservation, Exception Reservation, Finance Approval, Second Finance Approval, Manager Approval,
+Can Tick Installments as Paid, Reservation Expiration Manager and Vendor Commitment User are
+independent capability flags. Mutually exclusive, they meant an Admin of real-estate projects
+**could not also tick an installment as paid**.
+
+### Owner's decisions (2026-11-24)
+
+1. **The three approvers stay mutually exclusive** - separation of duties is deliberate. They
+   move to their own privilege, "Real Estate Approvals", so they keep that behaviour without
+   dragging the rank ladder into it.
+2. **The Director approves automatically** - `director_manager_group` now implies all three.
+
+So the rule applied throughout: **a privilege is a ladder of ranks; an independent capability
+gets no privilege at all** and renders as its own checkbox.
+
+| | Result |
+|---|---|
+| `privilege_sales` | the 4-rung ladder only |
+| `privilege_approvals` (new) | the 3 approvers, mutually exclusive |
+| `privilege_real_state_project_assigned` | Admin / User only |
+| no privilege → checkboxes | Finance, Lead Admin, and the 10 capability flags |
+
+`finance_group` and `lead_admin_group` were classified by how the code uses them, not by their
+names: both gate individual actions, and `lead_admin_group` is OR-ed with other checks
+(`broker_unit.py:519`, `crm_lead.py:1979`), which only makes sense if a person can hold it
+*alongside* a rank.
+
+### Two consequences, stated rather than buried
+
+- **Every existing Director gains all three approval rights on upgrade.** That is the owner's
+  instruction, and it is a privilege escalation that happens the moment the module updates.
+- If the point of having three separate approvers was that **no single person can pass all three
+  gates**, that is no longer true for the Director. Said once, because the owner asked for it
+  explicitly and has the context to want it.
+
+Existing user→group assignments are untouched by this: `privilege_id` lives on `res.groups`, not
+on the relation. Only the Settings rendering changes - and the Director implication, which adds.
+
+### 2026-11-24 — implemented and measured
+
+| | Before | After |
+|---|---|---|
+| `privilege_sales` | 9 groups, 4 a ladder | **4** - the rank ladder only |
+| `privilege_approvals` | — | **3** - declared mutually exclusive |
+| `privilege_real_state_project_assigned` | 12 groups, 2 a ladder | **2** - Admin / User |
+| independent checkboxes | — | **16** |
+
+| Gate | Log | Exit | Result |
+|---|---|---|---|
+| Mode A + cheque + extracts | `claude/logs/gp2_modea.log` | **0** | **0 failed, 0 error(s) of 205** |
+| Lints ×6 | — | **0** | all pass |
+
+**New `claude/scripts/lint_group_privileges.py`.** The rule it enforces: a privilege is either a
+ladder, where every group is reachable through `implied_ids`, or a **declared** exclusive set in
+its `EXCLUSIVE_SETS` allowlist. The allowlist is the point - "we meant this" has to be written
+down, so adding to it is a visible decision rather than an accident. Verified it still bites by
+re-attaching `lead_admin_group` to `privilege_sales` and watching it fail, then restoring.
+
+Six tests assert the same rule against the **installed records** rather than the XML, so it
+holds however the files are reorganised, plus the two concrete breakages that started this: a
+Financial Manager can now also be a Sales Manager and keep their commission access, and an Admin
+of real-estate projects can also tick an installment as paid.
+
+One mistake of mine the run caught: giving the Director its three new implications created a
+**forward reference** - the three approver groups are declared later in the same file, and Odoo
+resolves `ref()` at parse time, so the install failed with a ParseError. The Director record now
+sits below them, with a comment saying why it must.
